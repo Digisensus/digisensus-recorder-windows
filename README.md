@@ -1,12 +1,35 @@
-# Digisensus Recorder for Windows
+# Digisensus Recorder: free call recorder and AI meeting notes for Windows
 
-The Windows version of [Digisensus Recorder](https://github.com/Digisensus/digisensus-recorder), the free, open source call recorder and bot-free AI meeting note taker. It is in development: the app follows the Mac version screen by screen, but it has not been released and is not signed yet.
+**A free, open source call recorder and bot-free AI meeting note taker for Windows.** Record Zoom, Google Meet, Microsoft Teams, WhatsApp and phone calls with no bot joining the meeting, then get transcripts that show who said what and AI meeting notes with the decisions and next steps. In a meeting with several participants each speaker is told apart, and you can give them names.
 
-It records the same way as the Mac app: the other side of the call on the left channel, your microphone on the right, as an Ogg Opus file that stays on your computer.
+Recordings stay on your PC. Made by [Digisensus.com](https://digisensus.com). Digisensus Recorder is also available [for Mac](https://github.com/Digisensus/digisensus-recorder).
+
+![Digisensus Recorder, a call recorder for Windows: a day of recorded calls with AI meeting notes for a Google Meet call](docs/screenshots/main-day.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/main-transcript.png" alt="Call transcript on Windows that shows who said what, split into you and them, with timestamps and named speakers"></td>
+    <td><img src="docs/screenshots/main-all.png" alt="All recorded Zoom, Meet, Teams and phone calls, filtered by app and tag, with a searchable transcript archive"></td>
+  </tr>
+  <tr>
+    <td align="center">Transcripts that show who said what</td>
+    <td align="center">Every call, searchable</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/transcript-search.png" alt="Search inside a call transcript: matches highlighted, with the speakers' names beside each line"></td>
+    <td><img src="docs/screenshots/free-calls.png" alt="Get your calls transcribed, free: try 3 calls with no sign-up, 100 languages, up to 3 hours a day with an email sign-in, recordings never used to train AI models"></td>
+  </tr>
+  <tr>
+    <td align="center">Search inside a transcript</td>
+    <td align="center">Free transcripts, no sign-up for the first 3 calls</td>
+  </tr>
+</table>
+
+The app is being tested and has no public download yet. Calls are recorded with the other side on the left channel and your microphone on the right, as an Ogg Opus file that stays on your computer.
 
 ## Transcripts and summaries
 
-Recording is free with no account, and nothing is uploaded unless you ask for a transcript. Try Digisensus on your first 3 calls with no sign-up and no email; after that it stays free, up to 3 hours of transcripts a day, once you sign in with your email (no password). Digisensus transcribes calls in 100 languages and detects the language by itself. When several people speak on the other side, a transcript made by Digisensus tells them apart as Speaker 1, Speaker 2 and so on, and you can give each of them a name. Or use your own server (any OpenAI-compatible speech-to-text and chat server, such as Ollama or LM Studio), or a cloud AI provider with your own API key. Or skip AI entirely.
+Recording is free with no account, and nothing is uploaded unless you ask for a transcript. Try Digisensus on your first 3 calls with no sign-up and no email; after that it stays free, up to 3 hours of transcripts a day, once you sign in with your email (no password). Digisensus transcribes calls in [100 languages](docs/screenshots/languages.png) and detects the language by itself. When several people speak on the other side, a transcript made by Digisensus tells them apart as Speaker 1, Speaker 2 and so on, and you can give each of them a name. Or use your own server (any OpenAI-compatible speech-to-text and chat server, such as Ollama or LM Studio), or a cloud AI provider with your own API key. Or skip AI entirely.
 
 Every 15 minutes while it runs, the app checks for messages from Digisensus, sending its version, the Windows version and whether it came from the Microsoft Store. While you are not signed in, it also asks at launch whether the free calls are offered where you are, with the same details. Unless you turn off Settings › Advanced › Share usage statistics, the message check also carries an identifier derived from your PC (a one-way hash, not a serial number), whether the app just started, the PC model and processor, your preferred language, the language the app is shown in and which AI service you chose (Digisensus, your own or none, and for your own the kind, such as Ollama or OpenAI, never its address or key). The free calls are counted per computer, so starting them sends that identifier and the PC's name even when usage statistics are off. Recordings, transcripts and notes are never part of any of this.
 
@@ -20,7 +43,7 @@ Every 15 minutes while it runs, the app checks for messages from Digisensus, sen
 | `src/DigisensusRecorder.App` | The app: window, tray icon, recording and the library (WPF). Windows only. |
 | `src/DigisensusRecorder.Cli` | The `recorder` command and its MCP server for AI agents; it talks to the running app. |
 | `src/DigisensusRecorder.Probe` | A console program for trying capture and call detection on a Windows machine. |
-| `tools/DigisensusRecorder.Localize` | Turns the Mac app's translations into the Windows app's language files. |
+| `tools/DigisensusRecorder.Localize` | Turns the String Catalog into the app's language files. |
 
 ## Building
 
@@ -82,7 +105,7 @@ recorder-probe record call.ogg --app msedge --seconds 20
 
 ## Languages
 
-The app speaks the same 25 languages as the Mac app and reuses its translations. `src/DigisensusRecorder.Core/Language/Strings` holds one JSON file per language, generated from the Mac app's String Catalog (`Resources/Localizable.xcstrings`), so don't edit them by hand. When the catalog changes, run this from the repository root:
+The app is available in 25 languages. `src/DigisensusRecorder.Core/Language/Strings` holds one JSON file per language, generated from the String Catalog that the [Mac repository](https://github.com/Digisensus/digisensus-recorder) keeps (`Resources/Localizable.xcstrings`), so don't edit them by hand. When the catalog changes, run this from the repository root:
 
 ```sh
 dotnet run --project tools/DigisensusRecorder.Localize -- convert path/to/Localizable.xcstrings
