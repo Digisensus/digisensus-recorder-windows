@@ -1,0 +1,52 @@
+namespace DigisensusRecorder.App;
+
+public static class Glyph
+{
+    public const string Phone = "\uE717";
+    public const string Video = "\uE714";
+    public const string Microphone = "\uE720";
+    public const string Folder = "\uE8B7";
+    public const string More = "\uE712";
+    public const string Settings = "\uE713";
+    public const string Search = "\uE721";
+    public const string Play = "\uE768";
+    public const string Pause = "\uE769";
+    public const string ChevronLeft = "\uE76B";
+    public const string ChevronRight = "\uE76C";
+    public const string ChevronDown = "\uE70D";
+    public const string ChevronUp = "\uE70E";
+    public const string Edit = "\uE70F";
+    public const string Delete = "\uE74D";
+    public const string Calendar = "\uE787";
+    public const string Tag = "\uE8EC";
+    public const string Copy = "\uE8C8";
+    public const string Share = "\uE72D";
+    public const string Check = "\uE73E";
+    public const string Close = "\uE711";
+    public const string Add = "\uE710";
+    public const string Warning = "\uE7BA";
+    public const string Info = "\uE946";
+    public const string Refresh = "\uE72C";
+    public const string Link = "\uE71B";
+    public const string Mail = "\uE715";
+    public const string Person = "\uE77B";
+    public const string Download = "\uE896";
+    public const string Document = "\uE8A5";
+    public const string Bolt = "\uE945";
+    public const string Megaphone = "\uE789";
+    public const string Record = "\uE7C8";
+    public const string Saved = "\uE73E";
+    public const string HangUp = "\uE778";
+    public const string Updated = "\uE896";
+    public const string Speaker = "\uE767";
+    public const string Bell = "\uEA8F";
+    public const string Lock = "\uE72E";
+    public const string Globe = "\uE774";
+    public const string Clock = "\uE823";
+    public const string List = "\uEA37";
+    public const string Send = "\uE724";
+    public const string Invite = "\uE8FA";
+    public const string Chat = "\uE8BD";
+    public const string Free = "\uEB51";
+    public const string Verified = "\uE930";
+}

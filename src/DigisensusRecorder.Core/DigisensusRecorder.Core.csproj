@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DigisensusRecorder.Core.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Language/Strings/*.json" LogicalName="Strings.%(Filename).json" WithCulture="false" />
+    <EmbeddedResource Include="Language/WindowsStrings/*.json" LogicalName="WindowsStrings.%(Filename).json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

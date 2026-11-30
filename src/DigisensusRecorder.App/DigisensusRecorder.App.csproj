@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DigisensusRecorder</AssemblyName>
+    <RootNamespace>DigisensusRecorder.App</RootNamespace>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyVersion>$(Version).$(AppBuild)</AssemblyVersion>
+    <FileVersion>$(Version).$(AppBuild)</FileVersion>
+    <UpdatePublicKey Condition="'$(UpdatePublicKey)' == ''">ao+z4rVHRqn02vrSOv3prdq6BAN/fXRo3zoMTRX3k90=</UpdatePublicKey>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdatePublicKey" Value="$(UpdatePublicKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+    <Resource Include="Assets\AppIcon.ico" />
+    <None Update="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\NOTICE" Link="Licenses\DigisensusRecorder-NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\LICENSE" Link="Licenses\DigisensusRecorder-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DigisensusRecorder.Audio\DigisensusRecorder.Audio.csproj" />
+    <ProjectReference Include="..\DigisensusRecorder.Core\DigisensusRecorder.Core.csproj" />
+    <ProjectReference Include="..\DigisensusRecorder.Capture\DigisensusRecorder.Capture.csproj" />
+    <ProjectReference Include="..\DigisensusRecorder.Cli\DigisensusRecorder.Cli.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,115 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      arm64:
+        description: Also build the installer for Windows on ARM
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  installer:
+    name: Installer (${{ matrix.rid }})
+    runs-on: windows-2025
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: ${{ fromJSON(inputs.arm64 && '["win-x64","win-arm64"]' || '["win-x64"]') }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      RID: ${{ matrix.rid }}
+      UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+      SIGNING_ACCOUNT: ${{ vars.SIGNING_ACCOUNT }}
+      APP_FILES: ${{ github.workspace }}\dist\stage-${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: NSIS
+        run: |
+          if ! command -v makensis >/dev/null; then
+            choco install nsis -y --no-progress
+            echo 'C:\Program Files (x86)\NSIS' >> "$GITHUB_PATH"
+          fi
+
+      - name: Version
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Directory.Build.props"
+            exit 1
+          fi
+
+      - name: Tests
+        run: dotnet test -c Release
+
+      - name: App files and uninstaller
+        run: |
+          ./package.sh files
+          ./package.sh uninstaller
+
+      - name: Sign in to Azure
+        if: env.SIGNING_ACCOUNT != ''
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign the app files
+        if: env.SIGNING_ACCOUNT != ''
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files: |
+            ${{ env.APP_FILES }}\DigisensusRecorder.exe
+            ${{ env.APP_FILES }}\DigisensusRecorder.dll
+            ${{ env.APP_FILES }}\DigisensusRecorder.Audio.dll
+            ${{ env.APP_FILES }}\DigisensusRecorder.Capture.dll
+            ${{ env.APP_FILES }}\DigisensusRecorder.Core.dll
+            ${{ env.APP_FILES }}\recorder.exe
+            ${{ env.APP_FILES }}\recorder.dll
+            ${{ env.APP_FILES }}\Uninstall.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Installer
+        run: ./package.sh installer
+
+      - name: Sign the installer
+        if: env.SIGNING_ACCOUNT != ''
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist
+          files-folder-filter: exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.rid }}${{ env.SIGNING_ACCOUNT == '' && '-unsigned' || '' }}
+          path: dist/Digisensus-Recorder-*-setup.exe
+          if-no-files-found: error

@@ -1,0 +1,43 @@
+<Window x:Class="DigisensusRecorder.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DigisensusRecorder.App"
+        Title="Digisensus Recorder" Width="1240" Height="800" MinWidth="760" MinHeight="500"
+        Icon="/Assets/AppIcon.ico" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Palette.Canvas}" Foreground="{DynamicResource Palette.Ink}" FontSize="13">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="28*" MinWidth="236" MaxWidth="300" />
+            <ColumnDefinition Width="34*" MinWidth="236" MaxWidth="420" />
+            <ColumnDefinition Width="62*" MinWidth="280" />
+        </Grid.ColumnDefinitions>
+
+        <app:Sidebar x:Name="SidebarView" Grid.Column="0" />
+
+        <Border Grid.Column="1" BorderBrush="{DynamicResource Palette.Border}" BorderThickness="1,0,1,0">
+            <app:CallListView />
+        </Border>
+
+        <Grid Grid.Column="2">
+            <app:LiveRecordingView Visibility="{Binding ShowsLiveView, Converter={StaticResource Shown}}" />
+            <app:CallDetailView x:Name="DetailView" DataContext="{Binding Detail}"
+                                Visibility="{Binding DataContext.ShowsDetail, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Shown}}" />
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Visibility="{Binding ShowsNoSelection, Converter={StaticResource Shown}}">
+                <TextBlock Text="{app:T 'No call selected'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="{app:T 'Pick a call from the list.'}" Style="{StaticResource Secondary}" Margin="0,8,0,0" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Border x:Name="SettingsHostFrame" Grid.Column="1" Grid.ColumnSpan="2" Background="{DynamicResource Palette.Canvas}"
+                BorderBrush="{DynamicResource Palette.Border}" BorderThickness="1,0,0,0" Visibility="Collapsed">
+            <ContentControl x:Name="SettingsHost" Focusable="False" />
+        </Border>
+
+        <Grid x:Name="TrialPromptHost" Grid.ColumnSpan="3" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle"
+              KeyboardNavigation.ControlTabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle">
+            <Border Background="#73000000" />
+            <app:TrialPromptView x:Name="TrialPromptCard" />
+        </Grid>
+    </Grid>
+</Window>

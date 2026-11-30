@@ -1,0 +1,56 @@
+<UserControl x:Class="DigisensusRecorder.App.LiveRecordingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <DockPanel MaxWidth="760" Margin="32,32,32,24">
+        <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center">
+            <Border Height="28" CornerRadius="14" Padding="12,0" Background="{DynamicResource Palette.RecordTint}" HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{DynamicResource Palette.Record}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding LiveHeadline}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Palette.RecordInk}" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Recorder.ElapsedText}" FontSize="64" FontWeight="Light" HorizontalAlignment="Center" Margin="0,6,0,0" />
+            <TextBlock Text="{Binding LiveHint}" FontSize="14" Style="{StaticResource Secondary}" TextAlignment="Center" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Recorder.Message}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}" TextWrapping="Wrap"
+                       TextAlignment="Center" Margin="0,8,0,0" Visibility="{Binding Recorder.Message, Converter={StaticResource Shown}}" />
+        </StackPanel>
+
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" CornerRadius="14" Padding="22,18" Margin="0,24,0,0">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Width="150">
+                        <TextBlock Text="{app:T 'You'}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Palette.You}" />
+                        <TextBlock Text="{Binding Recorder.MicName}" FontSize="12" Foreground="{DynamicResource Palette.Tertiary}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <app:LevelBars Height="36" MaxBarHeight="34" Levels="{Binding Recorder.MicHistory}" Fill="{DynamicResource Palette.YouWave}" />
+                </DockPanel>
+                <Border Height="1" Background="{DynamicResource Palette.Border}" Margin="0,14" />
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Width="150">
+                        <TextBlock Text="{app:T 'Them'}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Palette.Them}" />
+                        <TextBlock Text="{Binding Recorder.SourceName}" FontSize="12" Foreground="{DynamicResource Palette.Tertiary}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <app:LevelBars Height="36" MaxBarHeight="34" Levels="{Binding Recorder.AppHistory}" Fill="{DynamicResource Palette.ThemWave}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Path Style="{StaticResource Sparkle}" Width="13" Height="13" Fill="{DynamicResource Palette.Tertiary}" Margin="0,0,8,0" />
+            <TextBlock Text="{Binding LiveFootnote}" FontSize="13" Style="{StaticResource Tertiary}" />
+        </StackPanel>
+
+        <Border Style="{StaticResource Card}" CornerRadius="14" Padding="22,16" Margin="0,24,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{app:T 'Notes'}" FontSize="15" FontWeight="Bold" Margin="0,0,0,8" />
+                <Grid>
+                    <TextBlock Text="{app:T 'Jot down anything while you talk. Notes are saved with the recording.'}" FontSize="14" Style="{StaticResource Tertiary}"
+                               IsHitTestVisible="False" VerticalAlignment="Top" Visibility="{Binding Recorder.LiveNotes, Converter={StaticResource Hidden}}" />
+                    <TextBox Style="{StaticResource PlainTextBox}" Text="{Binding Recorder.LiveNotes, UpdateSourceTrigger=PropertyChanged}" FontSize="14"
+                             AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" />
+                </Grid>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

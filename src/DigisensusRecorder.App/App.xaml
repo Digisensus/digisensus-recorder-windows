@@ -1,0 +1,18 @@
+<Application x:Class="DigisensusRecorder.App.RecorderApplication"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App"
+             ThemeMode="System"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Views/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <app:ShownWhen x:Key="Shown" />
+            <app:ShownWhen x:Key="Hidden" Inverted="True" />
+            <app:LevelWidth x:Key="Level" Full="100" />
+            <app:Negated x:Key="Negate" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

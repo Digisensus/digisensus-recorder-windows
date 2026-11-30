@@ -1,0 +1,185 @@
+<UserControl x:Class="DigisensusRecorder.App.TrialPromptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App"
+             Focusable="False" Foreground="{DynamicResource Palette.Ink}" FontSize="13"
+             AutomationProperties.Name="{Binding Title}" AutomationProperties.IsDialog="True">
+    <UserControl.Resources>
+        <Style x:Key="BenefitTile" TargetType="Border">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource Palette.AccentTint}" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <Style x:Key="BenefitIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Accent}" />
+        </Style>
+        <Style x:Key="BenefitText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Ink}" />
+        </Style>
+        <Style x:Key="PageTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Secondary}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="10,4" />
+        </Style>
+        <Style x:Key="OutlineButton" TargetType="Button" BasedOn="{StaticResource SoftButton}">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
+            <Setter Property="Height" Value="44" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Width="580" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border Background="{DynamicResource Palette.Canvas}" CornerRadius="16">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="40" ShadowDepth="10" Direction="270" Opacity="0.35" Color="Black" />
+            </Border.Effect>
+        </Border>
+        <Border x:Name="Card" Background="{DynamicResource Palette.Canvas}" BorderBrush="{DynamicResource Palette.Border}" BorderThickness="1"
+                CornerRadius="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,6">
+                <Grid Margin="36,22,36,16">
+
+                    <StackPanel Visibility="{Binding ShowsPitch, Converter={StaticResource Shown}}">
+                        <Grid Height="34" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource Sparkle}" Width="32" Height="32"
+                                  Visibility="{Binding HasEnded, Converter={StaticResource Hidden}}" />
+                            <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Verified}" FontSize="32"
+                                       Foreground="{DynamicResource Palette.Accent}" Visibility="{Binding HasEnded, Converter={StaticResource Shown}}" />
+                        </Grid>
+                        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding Lead}" FontSize="14" Foreground="{DynamicResource Palette.Secondary}" TextAlignment="Center"
+                                   TextWrapping="Wrap" Margin="0,10,0,0" />
+
+                        <Border Style="{StaticResource Card}" CornerRadius="14" Padding="18" Margin="0,18,0,0">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,14" Visibility="{Binding HasEnded, Converter={StaticResource Hidden}}">
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource BenefitTile}">
+                                        <TextBlock Style="{StaticResource BenefitIcon}" Text="{x:Static app:Glyph.Chat}" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource BenefitText}" VerticalAlignment="Center"
+                                               Text="{app:T 'Transcript with speakers, a summary, decisions and action items'}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,14">
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource BenefitTile}">
+                                        <TextBlock Style="{StaticResource BenefitIcon}" Text="{x:Static app:Glyph.Globe}" />
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource BenefitText}" Text="{app:T '100 languages, detected automatically'}" />
+                                        <Button Style="{StaticResource LinkButton}" Click="ShowLanguages" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                                AutomationProperties.Name="{app:T 'See all languages'}">
+                                            <TextBlock Text="{app:T 'See all languages'}" FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Palette.You}" />
+                                        </Button>
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,0,0,14" Visibility="{Binding HasEnded, Converter={StaticResource Hidden}}">
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource BenefitTile}">
+                                        <TextBlock Style="{StaticResource BenefitIcon}" Text="{x:Static app:Glyph.Free}" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource BenefitText}" VerticalAlignment="Center"
+                                               Text="{app:T 'Free afterwards too: sign in with your email for up to 3 hours of transcripts a day'}" />
+                                </DockPanel>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource BenefitTile}">
+                                        <TextBlock Style="{StaticResource BenefitIcon}" Text="{x:Static app:Glyph.Lock}" />
+                                    </Border>
+                                    <TextBlock Style="{StaticResource BenefitText}" VerticalAlignment="Center" Text="{Binding Privacy}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock FontSize="12" Foreground="{DynamicResource Palette.Secondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,18,0,0"
+                                   Text="{app:T 'This switches transcripts and summaries to Digisensus. Your own service stays set up in Settings › Transcription &amp; AI.'}"
+                                   Visibility="{Binding SwitchesService, Converter={StaticResource Shown}}" />
+
+                        <DockPanel Margin="0,18,0,0" Visibility="{Binding HasNotice, Converter={StaticResource Shown}}">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Warning}" FontSize="13"
+                                       Foreground="{DynamicResource Palette.RecordInk}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                            <TextBlock Text="{Binding Notice}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Assertive" />
+                        </DockPanel>
+
+                        <StackPanel Margin="0,18,0,0" IsEnabled="{Binding IsIdle}">
+                            <StackPanel Visibility="{Binding OffersTheCalls, Converter={StaticResource Shown}}">
+                                <Button x:Name="StartButton" Style="{StaticResource PrimaryButton}" Click="Start" IsDefault="{Binding StartIsDefault}"
+                                        AutomationProperties.Name="{Binding StartLabel}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ProgressBar IsIndeterminate="True" Width="24" Height="4" Foreground="White" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                     Visibility="{Binding IsStarting, Converter={StaticResource Shown}}" />
+                                        <TextBlock Text="{Binding StartLabel}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Style="{StaticResource OutlineButton}" Content="{app:T 'Sign In with Email'}" Click="ShowSignIn" />
+                                    <Button Grid.Column="1" Style="{StaticResource QuietButton}" Content="{app:T 'Not Now'}" Click="Leave"
+                                            VerticalAlignment="Center" Margin="6,0,-10,0" />
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding AsksToSignIn, Converter={StaticResource Shown}}">
+                                <Button x:Name="SignInButton" Style="{StaticResource PrimaryButton}" Content="{app:T 'Sign In with Email'}" Click="ShowSignIn"
+                                        IsDefault="{Binding SignInIsDefault}" />
+                                <Button Style="{StaticResource QuietButton}" Content="{app:T 'Not Now'}" Click="Leave" HorizontalAlignment="Center"
+                                        Height="28" Margin="0,10,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock x:Name="Terms" FontSize="11" Foreground="{DynamicResource Palette.Tertiary}" TextAlignment="Center" TextWrapping="Wrap"
+                                   Margin="0,18,0,0" Visibility="{Binding OffersTheCalls, Converter={StaticResource Shown}}" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding ShowsLanguages, Converter={StaticResource Shown}}">
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{app:T '100 languages, detected automatically'}" />
+                        <Border Style="{StaticResource Card}" CornerRadius="14" Height="340" Margin="0,16,0,0">
+                            <ScrollViewer x:Name="LanguageList" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="2,8"
+                                          AutomationProperties.Name="{app:T '100 languages, detected automatically'}">
+                                <ItemsControl ItemsSource="{Binding AllLanguages}" Margin="14,8,6,0" Focusable="False">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,12,8" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                        <Button x:Name="LanguagesBack" Style="{StaticResource SoftButton}" Content="{app:T 'Back'}" Click="Back" HorizontalAlignment="Left"
+                                Margin="0,16,0,0" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding ShowsSignIn, Converter={StaticResource Shown}}">
+                        <TextBlock Style="{StaticResource PageTitle}" Text="{app:T 'Sign In with Email'}" />
+                        <Border Style="{StaticResource Card}" CornerRadius="14" Padding="18" Margin="0,18,0,0">
+                            <app:EmailSignIn x:Name="SignIn" DataContext="{Binding Account}" IsStacked="True" />
+                        </Border>
+                        <Button x:Name="SignInBack" Style="{StaticResource SoftButton}" Content="{app:T 'Back'}" Click="Back" HorizontalAlignment="Left"
+                                Margin="0,18,0,0" />
+                    </StackPanel>
+
+                </Grid>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

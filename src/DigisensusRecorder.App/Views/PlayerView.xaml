@@ -1,0 +1,116 @@
+<UserControl x:Class="DigisensusRecorder.App.PlayerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App"
+             Focusable="False" FlowDirection="LeftToRight">
+    <UserControl.Resources>
+        <Style x:Key="RoundButton" TargetType="Button">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Surface" Background="Transparent">
+                            <Ellipse Fill="{DynamicResource Palette.Strong}" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SmallCardButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Ink}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{DynamicResource Palette.Card}" BorderBrush="{DynamicResource Palette.Border}"
+                                BorderThickness="1" CornerRadius="6" Padding="8,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Palette.Fill}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Card}" CornerRadius="14" Padding="18,14">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="PlayButton" Style="{StaticResource RoundButton}" VerticalAlignment="Center" IsEnabled="False"
+                    Click="TogglePlayback">
+                <TextBlock x:Name="PlayGlyph" Style="{StaticResource Icon}" FontSize="16" Text="{x:Static app:Glyph.Play}"
+                           Foreground="{DynamicResource Palette.OnStrong}" />
+            </Button>
+
+            <Grid Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                <StackPanel x:Name="Lanes">
+                    <Grid Height="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{app:T 'You'}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Palette.You}" />
+                        <app:Lane x:Name="YouLane" Grid.Column="1" Fill="{DynamicResource Palette.YouWave}" />
+                    </Grid>
+                    <Grid Height="24" Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{app:T 'Them'}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Palette.Them}" />
+                        <app:Lane x:Name="ThemLane" Grid.Column="1" Fill="{DynamicResource Palette.ThemWave}" />
+                    </Grid>
+                </StackPanel>
+                <Border x:Name="Preparing" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        CornerRadius="12" Height="24" Padding="10,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <SolidColorBrush Color="{DynamicResource Palette.Card.Color}" Opacity="0.9" />
+                    </Border.Background>
+                    <TextBlock Text="{app:T 'Preparing audio…'}" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Palette.Secondary}" />
+                </Border>
+                <Grid x:Name="FailureNotice" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Warning}" Margin="0,0,6,0"
+                               Foreground="{DynamicResource Palette.Secondary}" />
+                    <TextBlock x:Name="FailureText" Grid.Column="1" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Palette.Secondary}" />
+                </Grid>
+            </Grid>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock FontSize="13" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"><Run x:Name="CurrentTimeText" Foreground="{DynamicResource Palette.Ink}" /><Run x:Name="DurationText" Foreground="{DynamicResource Palette.Tertiary}" /></TextBlock>
+                <Button x:Name="SpeedButton" Style="{StaticResource SmallCardButton}" HorizontalAlignment="Right" Margin="0,6,0,0"
+                        ToolTip="{app:T 'Playback speed, and which side to listen to'}" Click="ShowSpeedMenu" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,10 @@
+<UserControl x:Class="DigisensusRecorder.App.LanguageStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <StackPanel Margin="48,16,48,0">
+        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Globe}" FontSize="36" Foreground="{DynamicResource Palette.Accent}" />
+        <TextBlock Text="{app:T 'Choose your language'}" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+        <app:LanguageGrid x:Name="Choices" DataContext="{Binding Languages}" Margin="0,25,0,0" />
+    </StackPanel>
+</UserControl>

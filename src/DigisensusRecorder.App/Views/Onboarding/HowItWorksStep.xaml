@@ -1,0 +1,108 @@
+<UserControl x:Class="DigisensusRecorder.App.HowItWorksStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <UserControl.Resources>
+        <Style x:Key="Feature" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="5" />
+        </Style>
+        <Style x:Key="FeatureTile" TargetType="Border">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+        </Style>
+        <Style x:Key="FeatureTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="FeatureDetail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Secondary}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Margin="48,0,48,0">
+        <TextBlock Text="{app:T 'How it works'}" FontSize="28" FontWeight="Bold" />
+        <TextBlock Text="{app:T 'Set it once, and your calls take care of themselves.'}" FontSize="15" Foreground="{DynamicResource Palette.Secondary}"
+                   Margin="0,6,0,0" />
+        <Grid Margin="-5,13,-5,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Feature}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource FeatureTile}" Background="{DynamicResource Palette.RecordTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Record}" FontSize="17"
+                                   Foreground="{DynamicResource Walkthrough.Record}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FeatureTitle}" Text="{app:T 'Starts and stops with your call'}" />
+                        <TextBlock Style="{StaticResource FeatureDetail}"
+                                   Text="{app:T 'Auto-record begins the moment a call starts and ends when you hang up.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource Feature}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource FeatureTile}" Background="{DynamicResource Walkthrough.OrangeTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Bell}" FontSize="17"
+                                   Foreground="{DynamicResource Walkthrough.Orange}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FeatureTitle}" Text="{app:T 'You always know'}" />
+                        <TextBlock Style="{StaticResource FeatureDetail}"
+                                   Text="{app:T 'A banner flashes when recording starts, with a Stop button. Stop any time.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Feature}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource FeatureTile}" Background="{DynamicResource Palette.AccentTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:WalkthroughGlyph.MicrophoneOff}" FontSize="17"
+                                   Foreground="{DynamicResource Palette.Accent}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FeatureTitle}" Text="{app:T 'Never listening between calls'}" />
+                        <TextBlock Style="{StaticResource FeatureDetail}"
+                                   Text="{app:T 'Audio is captured only while a call is streaming. No call, no recording.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Feature}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource FeatureTile}" Background="{DynamicResource Palette.GoodTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Lock}" FontSize="17" Foreground="{DynamicResource Palette.Good}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FeatureTitle}" Text="{app:T 'Private, on your PC'}" />
+                        <TextBlock Style="{StaticResource FeatureDetail}"
+                                   Text="{app:T 'Recordings stay in a folder on this PC. Nothing is uploaded unless you choose.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Feature}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Style="{StaticResource FeatureTile}" Background="{DynamicResource Walkthrough.BlueTint}">
+                        <Path Style="{StaticResource Sparkle}" Width="17" Height="17" Fill="{DynamicResource Walkthrough.Blue}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource FeatureTitle}" Text="{app:T 'AI when you want it'}" />
+                        <TextBlock Style="{StaticResource FeatureDetail}"
+                                   Text="{app:T 'Transcripts that show who said what, and short summaries. With MCP, Claude Code or Codex can find recordings, read transcripts and start or stop recording.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </StackPanel>
+</UserControl>

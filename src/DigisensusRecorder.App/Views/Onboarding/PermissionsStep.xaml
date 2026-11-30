@@ -1,0 +1,145 @@
+<UserControl x:Class="DigisensusRecorder.App.PermissionsStep"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <UserControl.Resources>
+        <Style x:Key="TestStatus" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Width" Value="170" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource Palette.Tertiary}" />
+        </Style>
+        <Style x:Key="PermissionTile" TargetType="Border">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Margin="48,0,48,0">
+        <TextBlock Text="{app:T 'Permissions'}" FontSize="26" FontWeight="Bold" />
+        <TextBlock Text="{app:T 'One permission, then a quick test. The app records audio only, never your screen.'}" FontSize="14"
+                   Foreground="{DynamicResource Palette.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+            <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                <DockPanel Margin="16,11">
+                    <Border DockPanel.Dock="Left" Style="{StaticResource PermissionTile}" Background="{DynamicResource Palette.AccentTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Microphone}" FontSize="16" Foreground="{DynamicResource Palette.Accent}" />
+                    </Border>
+                    <Grid DockPanel.Dock="Right" VerticalAlignment="Center" Margin="14,0,0,0">
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding Permissions.Microphone, Converter={StaticResource Shown}}">
+                            <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Check}" FontSize="13" Foreground="{DynamicResource Palette.Good}"
+                                       Margin="0,0,6,0" />
+                            <TextBlock Text="{app:T 'Allowed'}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Palette.Good}" />
+                        </StackPanel>
+                        <Button Style="{StaticResource SmallStrongButton}" Content="{app:T 'Open Settings'}" Click="OpenMicrophoneSettings"
+                                Visibility="{Binding Permissions.Microphone, Converter={StaticResource Hidden}}" />
+                    </Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="14">
+                            <Run Text="{app:T 'Microphone'}" FontWeight="SemiBold" /><Run Text=" · " FontSize="12" FontWeight="Medium" /><Run Text="{app:T 'required'}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Palette.Tertiary}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding MicrophoneDetail}" FontSize="12" Foreground="{DynamicResource Palette.Secondary}" TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+                <DockPanel Margin="16,11">
+                    <Border DockPanel.Dock="Left" Style="{StaticResource PermissionTile}" Background="{DynamicResource Walkthrough.OrangeTint}">
+                        <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Speaker}" FontSize="16"
+                                   Foreground="{DynamicResource Walkthrough.Orange}" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontSize="14">
+                            <Run Text="{app:T 'System audio'}" FontWeight="SemiBold" /><Run Text=" · " FontSize="12" FontWeight="Medium" /><Run Text="{app:T 'no permission needed'}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Palette.Tertiary}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding SystemAudioDetail}" FontSize="12" Foreground="{DynamicResource Palette.Secondary}" TextWrapping="Wrap"
+                                   Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </app:DividedStack>
+        </Border>
+
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16,14">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Width="112" Margin="18,0,0,0" VerticalAlignment="Center">
+                    <Button Click="RunTest" IsEnabled="{Binding CanTest}" Cursor="Hand" Height="40" HorizontalAlignment="Stretch">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Surface" Background="{DynamicResource Palette.Card}" BorderBrush="{DynamicResource Palette.Strong}"
+                                        BorderThickness="1" CornerRadius="10">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse Width="8" Height="8" Fill="{DynamicResource Palette.Record}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="Label" Text="{Binding TestLabel}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Palette.Ink}" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Recorder.IsTesting}" Value="True">
+                                        <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Palette.Strong}" />
+                                        <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Palette.OnStrong}" />
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <TextBlock Text="{Binding TestNote}" FontSize="11" Foreground="{DynamicResource Palette.Tertiary}" TextWrapping="Wrap"
+                               TextAlignment="Center" Margin="0,6,0,0" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <DockPanel Height="22">
+                        <TextBlock DockPanel.Dock="Left" Text="{app:T 'You'}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Palette.You}"
+                                   Width="38" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="{Binding MeStatus}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TestStatus}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MeHeard}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Palette.Good}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding MeHeard}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource Palette.RecordInk}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid>
+                            <Border Height="2" CornerRadius="1" Background="{DynamicResource Palette.Track}" VerticalAlignment="Center"
+                                    Visibility="{Binding Recorder.IsTesting, Converter={StaticResource Hidden}}" />
+                            <app:LevelBars Levels="{Binding Recorder.MicHistory}" Fill="{DynamicResource Palette.YouWave}" MaxBarHeight="20" Fade="False"
+                                           Visibility="{Binding Recorder.IsTesting, Converter={StaticResource Shown}}" />
+                        </Grid>
+                    </DockPanel>
+                    <DockPanel Height="22" Margin="0,10,0,0">
+                        <TextBlock DockPanel.Dock="Left" Text="{app:T 'Them'}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Palette.Them}"
+                                   Width="38" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="{Binding ThemStatus}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource TestStatus}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ThemHeard}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Palette.Good}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ThemHeard}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource Palette.RecordInk}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid>
+                            <Border Height="2" CornerRadius="1" Background="{DynamicResource Palette.Track}" VerticalAlignment="Center"
+                                    Visibility="{Binding Recorder.IsTesting, Converter={StaticResource Hidden}}" />
+                            <app:LevelBars Levels="{Binding Recorder.AppHistory}" Fill="{DynamicResource Palette.ThemWave}" MaxBarHeight="20" Fade="False"
+                                           Visibility="{Binding Recorder.IsTesting, Converter={StaticResource Shown}}" />
+                        </Grid>
+                    </DockPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

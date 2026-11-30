@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>recorder</AssemblyName>
+    <RootNamespace>DigisensusRecorder.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DigisensusRecorder.Cli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DigisensusRecorder.Core\DigisensusRecorder.Core.csproj" />
+  </ItemGroup>
+
+</Project>

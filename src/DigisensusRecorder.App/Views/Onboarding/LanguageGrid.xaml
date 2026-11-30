@@ -1,0 +1,41 @@
+<UserControl x:Class="DigisensusRecorder.App.LanguageGrid"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <ItemsControl ItemsSource="{Binding}" Focusable="False" HorizontalAlignment="Center">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <UniformGrid Columns="5" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Button Click="Choose" Width="122" Height="38" Margin="5" Cursor="Hand" AutomationProperties.Name="{Binding Name}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Surface" Background="{DynamicResource Palette.Card}" BorderBrush="{DynamicResource Palette.Border}"
+                                    BorderThickness="1" CornerRadius="9">
+                                <TextBlock x:Name="Label" Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource Palette.Ink}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="6,0" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter TargetName="Surface" Property="Background" Value="{DynamicResource Palette.AccentTint}" />
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Palette.Accent}" />
+                                    <Setter TargetName="Surface" Property="BorderThickness" Value="1.5" />
+                                    <Setter TargetName="Label" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Palette.Accent}" />
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Palette.Accent}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

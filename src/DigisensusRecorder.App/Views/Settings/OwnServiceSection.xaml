@@ -1,0 +1,48 @@
+<UserControl x:Class="DigisensusRecorder.App.OwnServiceSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <StackPanel>
+        <TextBlock Style="{StaticResource SectionTitle}" Text="{Binding Header}" />
+        <Border Style="{StaticResource Card}">
+            <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                <app:SettingsRow Title="{app:T 'Service'}">
+                    <ComboBox Style="{StaticResource PopUp}" Width="300" ItemsSource="{Binding Services}" SelectedValue="{Binding PresetId}"
+                              AutomationProperties.Name="{app:T 'Service'}" />
+                </app:SettingsRow>
+                <app:SettingsRow Title="{app:T 'Server address'}" Visibility="{Binding HasFixedServer, Converter={StaticResource Shown}}">
+                    <TextBox Style="{StaticResource SelectableText}" Width="300" Text="{Binding FixedServer, Mode=OneWay}" ToolTip="{Binding FixedServer}"
+                             Foreground="{DynamicResource Palette.Secondary}" />
+                </app:SettingsRow>
+                <app:SettingsRow Title="{app:T 'Server address'}" Detail="{Binding ServerHint}"
+                                 Visibility="{Binding HasFixedServer, Converter={StaticResource Hidden}}">
+                    <Grid Width="300">
+                        <TextBox x:Name="Server" Style="{StaticResource SettingsField}" Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"
+                                 LostKeyboardFocus="CommitServer" KeyDown="CommitServerOnEnter" AutomationProperties.Name="{app:T 'Server address'}" />
+                        <TextBlock Style="{StaticResource Prompt}" Text="{Binding AddressPrompt}"
+                                   Visibility="{Binding Text, ElementName=Server, Converter={StaticResource Hidden}}" />
+                    </Grid>
+                </app:SettingsRow>
+                <app:SettingsRow Title="{app:T 'API key'}">
+                    <app:KeyBox Width="300" Password="{Binding ApiKey}" Prompt="{Binding KeyPrompt}" />
+                </app:SettingsRow>
+                <app:SettingsRow Title="{Binding ModelLabel}" Detail="{Binding ModelHint}">
+                    <Grid Width="300">
+                        <ComboBox Style="{StaticResource PopUp}" ItemsSource="{Binding ModelEntries}" SelectedValue="{Binding Model}"
+                                  AutomationProperties.Name="{Binding ModelLabel}"
+                                  Visibility="{Binding IsUnlisted, Converter={StaticResource Hidden}}" />
+                        <Grid Visibility="{Binding IsUnlisted, Converter={StaticResource Shown}}">
+                            <TextBox x:Name="ModelName" Style="{StaticResource SettingsField}" Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{Binding ModelLabel}" />
+                            <TextBlock Style="{StaticResource Prompt}" Text="{Binding ModelPrompt}"
+                                       Visibility="{Binding Text, ElementName=ModelName, Converter={StaticResource Hidden}}" />
+                        </Grid>
+                    </Grid>
+                </app:SettingsRow>
+                <app:SettingsRow Detail="{Binding Status}">
+                    <Button Style="{StaticResource SoftButton}" Content="{app:T 'Test Connection'}" Click="TestConnection" />
+                </app:SettingsRow>
+            </app:DividedStack>
+        </Border>
+    </StackPanel>
+</UserControl>

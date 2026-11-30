@@ -1,0 +1,90 @@
+<UserControl x:Class="DigisensusRecorder.App.GeneralSettingsPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel MaxWidth="760" Margin="24,0,24,24">
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Language'}" />
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                    <app:SettingsRow Title="{app:T 'App language'}">
+                        <ComboBox Style="{StaticResource PopUp}" MinWidth="200" ItemsSource="{Binding AppLanguages}"
+                                  SelectedValue="{Binding ChosenLanguage}" AutomationProperties.Name="{app:T 'App language'}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Restart Digisensus Recorder to switch the language.'}" Detail="{Binding RestartNote}"
+                                     Visibility="{Binding NeedsRestart, Converter={StaticResource Shown}}">
+                        <Button Style="{StaticResource SoftButton}" Content="{app:T 'Restart Now'}" Command="{Binding RestartNow}"
+                                IsEnabled="{Binding Recorder.IsRecording, Converter={StaticResource Negate}}" />
+                    </app:SettingsRow>
+                </app:DividedStack>
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Recording'}" />
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}"
+                                  IsEnabled="{Binding Recorder.IsRecording, Converter={StaticResource Negate}}">
+                    <app:SettingsRow Title="{app:T 'Your microphone'}">
+                        <ComboBox MinWidth="220" MaxWidth="340" VerticalAlignment="Center" ItemsSource="{Binding Recorder.Mics}" DisplayMemberPath="Name"
+                                  SelectedValuePath="Id" SelectedValue="{Binding Recorder.MicID}" AutomationProperties.Name="{app:T 'Your microphone'}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Other side'}">
+                        <ComboBox MinWidth="220" MaxWidth="340" VerticalAlignment="Center" ItemsSource="{Binding Recorder.Apps}" DisplayMemberPath="Name"
+                                  SelectedValuePath="Source" SelectedValue="{Binding Recorder.Source}" AutomationProperties.Name="{app:T 'Other side'}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Clean up audio'}"
+                                     Detail="{app:T 'Evens out both voices and removes echo when you\'re not using headphones.'}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Recorder.CleanUpAudio}"
+                                  AutomationProperties.Name="{app:T 'Clean up audio'}" />
+                    </app:SettingsRow>
+                </app:DividedStack>
+            </Border>
+            <TextBlock Style="{StaticResource RowDetail}" Margin="16,6,16,0" Text="{Binding RecordingNote}"
+                       Visibility="{Binding RecordingNote, Converter={StaticResource Shown}}" />
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Automation'}" />
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                    <app:SettingsRow Title="{app:T 'Auto-record calls'}"
+                                     Detail="{app:T 'Zoom, Meet, Teams, WhatsApp and phone calls. Telling others is up to you.'}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Recorder.AutoRecord}"
+                                  AutomationProperties.Name="{app:T 'Auto-record calls'}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Open at login'}" Detail="{app:T 'Starts quietly in the system tray.'}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Recorder.LaunchAtLogin}"
+                                  AutomationProperties.Name="{app:T 'Open at login'}" />
+                    </app:SettingsRow>
+                </app:DividedStack>
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Storage &amp; permissions'}" />
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                    <app:SettingsRow Title="{Binding Folder}" Detail="{Binding StorageSummary}">
+                        <Button Style="{StaticResource SoftButton}" Content="{app:T 'Show in File Explorer'}" Command="{Binding ShowFolder}" />
+                    </app:SettingsRow>
+                    <DockPanel Margin="16,10" MinHeight="26">
+                        <Grid DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SoftButton}" Content="{Binding Permissions.FixLabel}" Command="{Binding FixPermission}"
+                                    Visibility="{Binding Permissions.AllAllowed, Converter={StaticResource Hidden}}" />
+                            <TextBlock Style="{StaticResource RowDetail}" Text="{app:T 'All allowed'}"
+                                       Visibility="{Binding Permissions.AllAllowed, Converter={StaticResource Shown}}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="16" Margin="0,0,6,0">
+                                <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Check}" FontSize="12" FontWeight="Bold"
+                                           Foreground="{DynamicResource Palette.Good}"
+                                           Visibility="{Binding Permissions.Microphone, Converter={StaticResource Shown}}" />
+                                <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Close}" FontSize="12" FontWeight="Bold"
+                                           Foreground="{DynamicResource Palette.RecordInk}"
+                                           Visibility="{Binding Permissions.Microphone, Converter={StaticResource Hidden}}" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource RowTitle}" Text="{Binding Permissions.MicrophoneName}" />
+                        </StackPanel>
+                    </DockPanel>
+                </app:DividedStack>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

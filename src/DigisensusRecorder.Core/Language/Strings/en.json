@@ -1,0 +1,10 @@
+{
+"Added {0} tasks to Reminders.": {"one": "Added {0} task to Reminders.", "other": "Added {0} tasks to Reminders."},
+"Credited after your friend's first transcription of a minute or more. Up to {0} friends a year.": {"one": "Credited after your friend's first transcription of a minute or more. Up to {0} friend a year.", "other": "Credited after your friend's first transcription of a minute or more. Up to {0} friends a year."},
+"Messages ({0} new)": {"one": "Messages ({0} new)", "other": "Messages ({0} new)"},
+"{0} calls": {"one": "{0} call", "other": "{0} calls"},
+"{0} calls waiting for a transcript": {"one": "{0} call waiting for a transcript", "other": "{0} calls waiting for a transcript"},
+"{0} open tasks": {"one": "{0} open task", "other": "{0} open tasks"},
+"{0} recordings": {"one": "{0} recording", "other": "{0} recordings"},
+"{0} unread": {"one": "{0} unread", "other": "{0} unread"}
+}

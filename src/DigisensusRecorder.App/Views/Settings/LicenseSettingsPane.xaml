@@ -1,0 +1,73 @@
+<UserControl x:Class="DigisensusRecorder.App.LicenseSettingsPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel MaxWidth="760" Margin="24,0,24,24">
+
+            <TextBlock Style="{StaticResource SectionNote}"
+                       Text="{app:T 'Digisensus Recorder is free and open source software. You can redistribute and modify it under the GNU General Public License version 3, with an attribution term. It comes with no warranty.'}" />
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                    <DockPanel Margin="16,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Content="{app:T 'View License'}" Command="{Binding ViewAppLicense}"
+                                VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge}">
+                            <TextBlock Text="GPL-3.0" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Palette.Good}" VerticalAlignment="Center" />
+                        </Border>
+                        <Image DockPanel.Dock="Left" Source="{x:Static app:AppIcon.Large}" Width="36" Height="36" Margin="0,0,14,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock FontSize="14">
+                                <Run Text="Digisensus Recorder" FontWeight="SemiBold" /><Run Text="{Binding VersionSuffix, Mode=OneWay}" Foreground="{DynamicResource Palette.Secondary}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource RowDetail}" Text="{app:T 'Copyright © 2026 Digisensus.com'}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                    <app:SettingsRow Title="{app:T 'Digisensus Recorder by'}">
+                        <Button Style="{StaticResource LinkButton}" Content="Digisensus.com" Command="{Binding OpenDigisensus}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Source code'}">
+                        <Button Style="{StaticResource LinkButton}" Content="GitHub" Command="{Binding OpenSourceCode}" />
+                    </app:SettingsRow>
+                </app:DividedStack>
+            </Border>
+
+            <TextBlock Style="{StaticResource SectionNote}"
+                       Text="{app:T 'It\'s built on these open source projects. Thank you to everyone who maintains them.'}" />
+            <Border Style="{StaticResource Card}">
+                <ItemsControl ItemsSource="{Binding Packages}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <app:DividedStack DividerBrush="{DynamicResource Palette.Border}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="16,10">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Content="{app:T 'View License'}" Click="ViewLicense"
+                                        VerticalAlignment="Center" Margin="10,0,0,0" />
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Badge}">
+                                    <TextBlock Text="{Binding License}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource Palette.Good}"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Margin="0,0,14,0">
+                                    <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:WalkthroughGlyph.Code}" FontSize="14"
+                                               Foreground="{DynamicResource Palette.Secondary}" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock FontSize="14">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="{Binding VersionSuffix, Mode=OneWay}" Foreground="{DynamicResource Palette.Secondary}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource RowDetail}" Text="{Binding Use}" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+            <TextBlock Style="{StaticResource RowDetail}" Margin="16,8,16,0"
+                       Text="{app:T 'Full license texts are also included in the app folder.'}" />
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

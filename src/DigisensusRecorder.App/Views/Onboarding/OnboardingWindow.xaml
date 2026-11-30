@@ -1,0 +1,68 @@
+<Window x:Class="DigisensusRecorder.App.OnboardingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DigisensusRecorder.App"
+        Title="{app:T 'Welcome to Digisensus Recorder'}" Icon="/Assets/AppIcon.ico" SizeToContent="WidthAndHeight" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Palette.Canvas}" Foreground="{DynamicResource Palette.Ink}" FontSize="13">
+    <Viewbox StretchDirection="DownOnly">
+    <Grid Width="760" Height="540">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="24" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="1">
+            <app:LanguageStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=0}" />
+            <app:WelcomeStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=1}" />
+            <app:HowItWorksStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=2}" />
+            <app:PermissionsStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=3}" />
+            <app:AISetupStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=4}" />
+            <app:ReadyStep Visibility="{Binding Step, Converter={StaticResource ShownIfValue}, ConverterParameter=5}" />
+        </Grid>
+
+        <StackPanel Grid.Row="2" Visibility="{Binding ShowsFooter, Converter={StaticResource Shown}}">
+            <Border Height="1" Background="{DynamicResource Palette.Border}" />
+            <DockPanel Height="76" Margin="32,0">
+                <Button DockPanel.Dock="Left" Style="{StaticResource PlainButton}" Content="{app:T 'Back'}" Click="Back" FontSize="14" FontWeight="Medium"
+                        Foreground="{DynamicResource Palette.Secondary}" Height="44" VerticalAlignment="Center" Margin="-6,0,14,0" />
+                <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding StepDots}" VerticalAlignment="Center" Focusable="False"
+                              AutomationProperties.Name="{Binding StepLabel}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Dot" Width="6" Height="6" CornerRadius="3" Margin="0,0,6,0" Background="{DynamicResource Palette.Tertiary}"
+                                    Opacity="0.3" />
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsReached}" Value="True">
+                                    <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Palette.Strong}" />
+                                    <Setter TargetName="Dot" Property="Opacity" Value="1" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter TargetName="Dot" Property="Width" Value="18" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock DockPanel.Dock="Left" Text="{app:T 'Takes about a minute'}" FontSize="13" Foreground="{DynamicResource Palette.Tertiary}"
+                           VerticalAlignment="Center" Margin="14,0,0,0" Visibility="{Binding ShowsDuration, Converter={StaticResource Shown}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource StrongButton}" Click="Advance" IsDefault="{Binding PrimaryIsDefault}"
+                        VerticalAlignment="Center" AutomationProperties.Name="{Binding PrimaryLabel}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding PrimaryLabel}" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource DirectionalIcon}" Text="{x:Static app:WalkthroughGlyph.Forward}" FontSize="13" Margin="8,1,0,0"
+                                   Visibility="{Binding ShowsArrow, Converter={StaticResource Shown}}" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Text="{Binding PermissionsHint}" FontSize="13" Foreground="{DynamicResource Palette.Tertiary}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" Margin="0,0,20,0" />
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+    </Viewbox>
+</Window>
