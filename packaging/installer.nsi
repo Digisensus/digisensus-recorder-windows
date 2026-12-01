@@ -12,11 +12,12 @@ SetCompressor /SOLID lzma
 !define HELPERNAME "recorder.exe"
 !define HELPERQUIT "DigisensusRecorder.HelperQuit"
 !define UNINSTALLKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DigisensusRecorder"
+!define APPKEY "Software\Digisensus\Recorder"
 
 Name "${APPNAME}"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
-InstallDirRegKey HKCU "Software\Digisensus\Recorder" "InstallDir"
+InstallDirRegKey HKCU "${APPKEY}" "InstallDir"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "CompanyName" "Digisensus"
@@ -98,6 +99,7 @@ Section "Install"
 SectionEnd
 !else
 Section "Install"
+  ReadRegStr $R0 HKCU "${UNINSTALLKEY}" "UninstallString"
   !insertmacro StopRunningCopies
   SetOutPath "$INSTDIR"
   File /r "${STAGE}\*.*"
@@ -105,7 +107,18 @@ Section "Install"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 !endif
   CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXENAME}"
-  WriteRegStr HKCU "Software\Digisensus\Recorder" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "${APPKEY}" "InstallDir" "$INSTDIR"
+  ${If} $R0 == ""
+    ${GetParameters} $R1
+    ClearErrors
+    ${GetOptions} $R1 "/SOURCE=" $R2
+    ${If} ${Errors}
+    ${OrIf} $R2 == ""
+      DeleteRegValue HKCU "${APPKEY}" "InstallSource"
+    ${Else}
+      WriteRegStr HKCU "${APPKEY}" "InstallSource" "$R2"
+    ${EndIf}
+  ${EndIf}
   WriteRegStr HKCU "${UNINSTALLKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${UNINSTALLKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALLKEY}" "Publisher" "Digisensus"
@@ -133,7 +146,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APPNAME}"
   DeleteRegKey HKCU "${UNINSTALLKEY}"
-  DeleteRegKey HKCU "Software\Digisensus\Recorder"
+  DeleteRegKey HKCU "${APPKEY}"
   ${If} ${FileExists} "$INSTDIR\${EXENAME}"
     RMDir /r "$INSTDIR"
   ${EndIf}

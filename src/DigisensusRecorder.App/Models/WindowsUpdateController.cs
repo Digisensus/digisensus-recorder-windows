@@ -43,8 +43,8 @@ public sealed class WindowsUpdateController : Observable, IUpdateController
         this.settings = settings;
         this.log = log;
         this.links = links;
-        ComesFromStore = app.Distribution == WindowsAppInfo.WindowsStore;
-        IsEnabled = app.Distribution == WindowsAppInfo.WindowsDirect && updates.CanVerify && WindowsAppInfo.IsInstalled;
+        ComesFromStore = app.ComesFromStore;
+        IsEnabled = !app.ComesFromStore && updates.CanVerify && WindowsAppInfo.IsInstalled;
         installsAutomatically = settings.GetOptionalBool(AutomaticKey) ?? true;
         includesBetas = settings.GetBool(BetasKey);
         lastCheck = settings.GetString(LastCheckKey) is { } text ? DateText.ParseInternet(text) : null;

@@ -33,7 +33,7 @@ Calls are recorded with the other side on the left channel and your microphone o
 
 Recording is free with no account, and nothing is uploaded unless you ask for a transcript. Try Digisensus on your first 3 calls with no sign-up and no email; after that it stays free, up to 3 hours of transcripts a day, once you sign in with your email (no password). Digisensus transcribes calls in [100 languages](docs/screenshots/languages.png) and detects the language by itself. When several people speak on the other side, a transcript made by Digisensus tells them apart as Speaker 1, Speaker 2 and so on, and you can give each of them a name. Or use your own server (any OpenAI-compatible speech-to-text and chat server, such as Ollama or LM Studio), or a cloud AI provider with your own API key. Or skip AI entirely.
 
-Every 15 minutes while it runs, the app checks for messages from Digisensus, sending its version, the Windows version and whether it came from the Microsoft Store. While you are not signed in, it also asks at launch whether the free calls are offered where you are, with the same details. Unless you turn off Settings › Advanced › Share usage statistics, the message check also carries an identifier derived from your PC (a one-way hash, not a serial number), whether the app just started, the PC model and processor, your preferred language, the language the app is shown in and which AI service you chose (Digisensus, your own or none, and for your own the kind, such as Ollama or OpenAI, never its address or key). The free calls are counted per computer, so starting them sends that identifier and the PC's name even when usage statistics are off. Recordings, transcripts and notes are never part of any of this.
+Every 15 minutes while it runs, the app checks for messages from Digisensus, sending its version, the Windows version and how it was installed (the installer, winget or the Microsoft Store). While you are not signed in, it also asks at launch whether the free calls are offered where you are, with the same details. Unless you turn off Settings › Advanced › Share usage statistics, the message check also carries an identifier derived from your PC (a one-way hash, not a serial number), whether the app just started, the PC model and processor, your preferred language, the language the app is shown in and which AI service you chose (Digisensus, your own or none, and for your own the kind, such as Ollama or OpenAI, never its address or key). The free calls are counted per computer, so starting them sends that identifier and the PC's name even when usage statistics are off. Recordings, transcripts and notes are never part of any of this.
 
 ## Layout
 
@@ -83,6 +83,10 @@ The installers we publish are built by GitHub Actions from this repository ([.gi
 The workflow signs in to Azure with a short-lived token that GitHub issues for the run, so no signing key or password is stored here. Without the signing settings (a fork, for instance) it builds the same installer unsigned. The build in the Microsoft Store is signed by the Store instead.
 
 An update is checked a second time by the app itself, against the update key (see [Updates](#updates)).
+
+## Package managers
+
+The installer is the same file for every way of getting the app. A package manager tells it who it is with `/SOURCE=<name>`: on a first install the installer keeps the name, and the app then says so in the check described above (an update never changes it). `packaging/winget.sh <version> <build> <setup.exe>` writes the [winget](https://learn.microsoft.com/windows/package-manager/) manifest of a release, which passes `/SOURCE=winget`; with `SUBMIT=1` it also opens the pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) through the GitHub CLI.
 
 ## Updates
 
