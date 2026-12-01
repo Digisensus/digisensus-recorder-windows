@@ -145,9 +145,6 @@ gh pr create --repo "$UPSTREAM" --base master --head "$OWNER:$BRANCH" --title "$
 ## Description
 Digisensus Recorder $VERSION (build $BUILD), submitted by its publisher. The manifest was written by the app's release script ($REPOSITORY/blob/main/packaging/winget.sh).
 
-## Checklist
-- [x] Signed the [Contributor License Agreement](https://cla.opensource.microsoft.com)
-
 ## Manifest Checklist
 - [x] Checked that there aren't other open [pull requests](https://github.com/microsoft/winget-pkgs/pulls) for the same manifest update/change
 - [x] This PR only modifies one (1) manifest
