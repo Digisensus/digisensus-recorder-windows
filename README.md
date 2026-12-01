@@ -25,7 +25,9 @@ Recordings stay on your PC. Made by [Digisensus.com](https://digisensus.com). Di
   </tr>
 </table>
 
-The app is being tested and has no public download yet. Calls are recorded with the other side on the left channel and your microphone on the right, as an Ogg Opus file that stays on your computer.
+**[Download for Windows](https://recorder.digisensus.com/download?platform=windows)** (Windows 11, or Windows 10 version 2004 or later, 64-bit). The installer is signed, needs no administrator rights, and the app keeps itself up to date. More on [digisensus.com](https://digisensus.com/call-recorder-mac/).
+
+Calls are recorded with the other side on the left channel and your microphone on the right, as an Ogg Opus file that stays on your computer.
 
 ## Transcripts and summaries
 
