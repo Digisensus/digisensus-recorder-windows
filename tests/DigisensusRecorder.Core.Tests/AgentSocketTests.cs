@@ -265,6 +265,20 @@ public sealed class AgentSocketTests : IDisposable
         Assert.NotEqual(mine, AgentSocket.NameFor("OFFICE", "Jonas"));
         Assert.NotEqual(mine, AgentSocket.NameFor("HOME", "Ona"));
         Assert.Equal(41, mine.Length);
-        Assert.Equal(AgentSocket.NameFor(Environment.UserDomainName, Environment.UserName), AgentSocket.Name);
+        Assert.Equal(
+            AgentSocket.UnixPath(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR"))
+                ?? AgentSocket.NameFor(Environment.UserDomainName, Environment.UserName),
+            AgentSocket.Name);
+    }
+
+    [Fact]
+    public void OutsideWindowsThePipeIsASocketInTheRuntimeFolder()
+    {
+        Assert.Null(AgentSocket.UnixPath(null));
+        Assert.Null(AgentSocket.UnixPath(""));
+        Assert.Null(AgentSocket.UnixPath("run"));
+        Assert.Equal(
+            OperatingSystem.IsWindows() ? null : "/run/user/1000/digisensus-recorder/agent.sock",
+            AgentSocket.UnixPath("/run/user/1000"));
     }
 }

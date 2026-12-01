@@ -13,6 +13,7 @@ internal sealed class Translations
 
     private static readonly ConcurrentDictionary<string, Translations> Loaded = new(StringComparer.Ordinal);
     private static readonly int Categories = Enum.GetValues<PluralCategory>().Length;
+    private static volatile Func<string, Stream?>? platformStrings;
 
     private readonly FrozenDictionary<string, Translation> entries;
     private readonly Func<PluralOperands, PluralCategory> plural;
@@ -31,6 +32,12 @@ internal sealed class Translations
     public IReadOnlyDictionary<string, Translation> Entries => entries;
 
     public static Translations For(string code) => Loaded.GetOrAdd(code, static code => new Translations(code));
+
+    public static void UsePlatformStrings(Func<string, Stream?>? ofLanguage)
+    {
+        platformStrings = ofLanguage;
+        Loaded.Clear();
+    }
 
     public PluralCategory Category(object? number) =>
         PluralOperands.Of(number) is { } operands ? plural(operands) : PluralCategory.Other;
@@ -68,14 +75,21 @@ internal sealed class Translations
         foreach (var set in Sets)
         {
             using var stream = typeof(Translations).Assembly.GetManifestResourceStream($"{set}.{code}.json");
-            if (stream is null) continue;
-            using var document = JsonDocument.Parse(stream);
-            foreach (var entry in document.RootElement.EnumerateObject())
-            {
-                if (Entry(entry.Value) is { } translation) read[entry.Name] = translation;
-            }
+            Add(stream, read);
         }
+        using var ofPlatform = platformStrings?.Invoke(code);
+        Add(ofPlatform, read);
         return read.ToFrozenDictionary(StringComparer.Ordinal);
+    }
+
+    private static void Add(Stream? written, Dictionary<string, Translation> read)
+    {
+        if (written is null) return;
+        using var document = JsonDocument.Parse(written);
+        foreach (var entry in document.RootElement.EnumerateObject())
+        {
+            if (Entry(entry.Value) is { } translation) read[entry.Name] = translation;
+        }
     }
 
     private static Translation? Entry(JsonElement written)

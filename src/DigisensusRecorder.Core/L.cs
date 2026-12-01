@@ -11,6 +11,12 @@ public static class L
 
     public static void Use(AppLanguageSettings settings) => Use(settings.InUse);
 
+    public static void UsePlatformStrings(Func<string, Stream?>? ofLanguage)
+    {
+        Translations.UsePlatformStrings(ofLanguage);
+        active = Translations.For(active.Code);
+    }
+
     public static string T(string english) => active.Text(english);
 
     public static string T(string english, params object?[] arguments) => active.Format(english, arguments);

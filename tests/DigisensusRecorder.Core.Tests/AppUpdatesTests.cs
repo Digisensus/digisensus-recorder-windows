@@ -56,6 +56,61 @@ public class AppUpdatesTests : IDisposable
         Assert.Equal(3, release.Build);
     }
 
+    private AppUpdates LinuxUpdates() =>
+        new(new AppHttp(handler), new AppVersion(new App("1.0.0", "2", "linux-direct"), new Hardware()), Key, new Uri("https://example.test"),
+            platform: AppUpdates.Linux);
+
+    private static AppRelease LinuxRelease(string arch = "arm64") => AppRelease.Decoded(Encoding.UTF8.GetBytes(
+        Feed().Replace("\"platform\":\"windows\",\"arch\":\"x64\",\"min_os\":\"10.0.19041\"", $"\"platform\":\"linux\",\"arch\":\"{arch}\",\"min_os\":\"\"",
+            StringComparison.Ordinal)))!;
+
+    [Fact]
+    public async Task TheLinuxAppAsksForLinuxReleases()
+    {
+        handler.Enqueue(200, Feed());
+        await LinuxUpdates().LatestAsync(includesBetas: false, "arm64");
+        var sent = Assert.Single(handler.Requests);
+        Assert.Equal("?platform=linux&channel=stable&arch=arm64", sent.Url.Query);
+        Assert.Equal("linux-direct", sent.Header("X-App-Distribution"));
+    }
+
+    [Theory]
+    [InlineData("arm64", "arm64", true)]
+    [InlineData("x64", "x64", true)]
+    [InlineData("x64", "arm64", false)]
+    [InlineData("arm64", "x64", false)]
+    [InlineData("riscv64", "riscv64", false)]
+    [InlineData("../x64", "x64", false)]
+    public void TheFeedSaysWhichProcessorAReleaseIsBuiltFor(string offered, string machine, bool expected)
+    {
+        Assert.Equal(expected, LinuxRelease(offered).IsBuiltFor(machine));
+    }
+
+    [Fact]
+    public void AFeedThatNamesNoProcessorIsBuiltForNone()
+    {
+        var release = AppRelease.Decoded(Encoding.UTF8.GetBytes(Feed().Replace("\"arch\":\"x64\",", "", StringComparison.Ordinal)))!;
+        Assert.Null(release.Architecture);
+        Assert.False(release.IsBuiltFor("x64"));
+    }
+
+    [Fact]
+    public void ALinuxReleaseNamesNoOldestSystem()
+    {
+        var release = LinuxRelease();
+        Assert.Null(release.MinimumSystem);
+        Assert.True(LinuxUpdates().Runs(release));
+    }
+
+    [Fact]
+    public async Task ALinuxDownloadIsKeptAsAnAppImage()
+    {
+        handler.Enqueue(200, Installer);
+        var path = await LinuxUpdates().DownloadAsync(LinuxRelease(), folder);
+        Assert.Equal(Installer, File.ReadAllText(path));
+        Assert.Equal("Digisensus-Recorder-1.1.0-3.AppImage", Path.GetFileName(path));
+    }
+
     [Fact]
     public async Task NoReleaseIsNotAnError()
     {

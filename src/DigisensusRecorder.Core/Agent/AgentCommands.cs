@@ -335,8 +335,11 @@ public sealed class AgentCommands(
         return endOfDay ? day.AddSeconds(86_399) : day;
     }
 
-    internal static string Source(string name)
+    internal static string Source(string name) => Source(name, OperatingSystem.IsLinux());
+
+    internal static string Source(string name, bool onLinux)
     {
+        if (onLinux) return LinuxSource(name);
         switch (name.Lowercased())
         {
             case "system" or "all":
@@ -353,4 +356,13 @@ public sealed class AgentCommands(
                 return name;
         }
     }
+
+    private static string LinuxSource(string name) => name.Lowercased() switch
+    {
+        "system" or "all" => SystemSource,
+        "chrome" => "chrome",
+        "calls" or "phone" => throw new CommandFailure(
+            "Phone calls can't be recorded on this computer. Use system, chrome, or an app's program name such as zoom."),
+        _ => name,
+    };
 }

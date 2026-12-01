@@ -10,7 +10,13 @@ public static class AgentSocket
 
     public static readonly TimeSpan IoTimeout = TimeSpan.FromSeconds(10);
 
-    public static string Name { get; } = NameFor(Environment.UserDomainName, Environment.UserName);
+    public static string Name { get; } =
+        UnixPath(Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR")) ?? NameFor(Environment.UserDomainName, Environment.UserName);
+
+    public static string? UnixPath(string? runtimeFolder) =>
+        OperatingSystem.IsWindows() || string.IsNullOrEmpty(runtimeFolder) || !Path.IsPathRooted(runtimeFolder)
+            ? null
+            : Path.Combine(runtimeFolder, "digisensus-recorder", "agent.sock");
 
     public static string NameFor(string domain, string user)
     {

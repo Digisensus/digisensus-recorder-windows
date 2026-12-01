@@ -5,8 +5,11 @@ namespace DigisensusRecorder.Core;
 
 public sealed record AppRelease(
     string Version, long Build, Uri DownloadUrl, Uri? NotesUrl, long Length, string Sha256, string EdSignature, bool Critical,
-    Version? MinimumSystem = null)
+    Version? MinimumSystem = null, string? Architecture = null)
 {
+    public const string X64 = "x64";
+    public const string Arm64 = "arm64";
+
     public string FileName => string.Create(CultureInfo.InvariantCulture, $"Digisensus-Recorder-{Version}-{Build}-setup.exe");
 
     public static AppRelease? Decoded(byte[] body)
@@ -18,9 +21,12 @@ public sealed record AppRelease(
         if (json.Str("sha256") is not { Length: 64 } sha256 || json.Str("ed_signature") is not { Length: > 0 } signature) return null;
         var notes = json.Str("notes_url") is { } address && IsWebAddress(address, out var notesUrl) ? notesUrl : null;
         var minimum = json.Str("min_os") is { } system && System.Version.TryParse(system, out var parsed) ? parsed : null;
+        var architecture = json.Str("arch") is (X64 or Arm64) and var known ? known : null;
         return new AppRelease(version, json.Int("build") ?? 0, downloadUrl, notes, json.Int("length") ?? 0, sha256, signature,
-            json.Flag("critical") ?? false, minimum);
+            json.Flag("critical") ?? false, minimum, architecture);
     }
+
+    public bool IsBuiltFor(string architecture) => Architecture == architecture;
 
     private static bool IsVersion(string text) =>
         text.Length is > 0 and <= 32 && char.IsAsciiDigit(text[0]) && char.IsAsciiDigit(text[^1])
@@ -33,9 +39,11 @@ public sealed record AppRelease(
 public sealed class UpdateRefused(string reason) : Exception(reason);
 
 public sealed class AppUpdates(
-    AppHttp http, AppVersion appVersion, string publicKey, Uri? server = null, IAppLog? log = null, Version? system = null)
+    AppHttp http, AppVersion appVersion, string publicKey, Uri? server = null, IAppLog? log = null, Version? system = null,
+    string platform = AppUpdates.Windows)
 {
-    public const string Platform = "windows";
+    public const string Windows = "windows";
+    public const string Linux = "linux";
 
     private readonly Uri server = server ?? DigisensusAccount.DefaultServer;
     private readonly IAppLog log = log ?? NoLog.Instance;
@@ -45,7 +53,7 @@ public sealed class AppUpdates(
     public async Task<AppRelease?> LatestAsync(bool includesBetas, string architecture, CancellationToken cancellation = default)
     {
         var channel = includesBetas ? "beta" : "stable";
-        var address = server.AbsoluteUri.TrimEnd('/') + $"/v1/app/latest?platform={Platform}&channel={channel}&arch={architecture}";
+        var address = server.AbsoluteUri.TrimEnd('/') + $"/v1/app/latest?platform={platform}&channel={channel}&arch={architecture}";
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(address));
         appVersion.Tag(request, withDevice: false);
         var reply = await http.SendAsync(request, TimeSpan.FromSeconds(30), cancellation);
@@ -67,7 +75,7 @@ public sealed class AppUpdates(
     {
         if (!CanVerify) throw new UpdateRefused("This build has no update key.");
         Directory.CreateDirectory(folder);
-        var final = Path.Combine(folder, release.FileName);
+        var final = Path.Combine(folder, FileName(release));
         if (File.Exists(final) && IsGenuine(release, final)) return final;
 
         var partial = final + ".part";
@@ -85,6 +93,10 @@ public sealed class AppUpdates(
             File.Delete(partial);
         }
     }
+
+    public string FileName(AppRelease release) => platform == Linux
+        ? string.Create(CultureInfo.InvariantCulture, $"Digisensus-Recorder-{release.Version}-{release.Build}.AppImage")
+        : release.FileName;
 
     public bool IsGenuine(AppRelease release, string path)
     {

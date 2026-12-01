@@ -11,7 +11,7 @@ internal static class CommandLine
     [
         "Usage: recorder <command>",
         "  status                          what the recorder is doing",
-        "  start [system|calls|chrome|<app>.exe]",
+        OperatingSystem.IsLinux() ? "  start [system|chrome|<app>]" : "  start [system|calls|chrome|<app>.exe]",
         "  stop",
         "  auto on|off                     automatic recording of detected calls",
         "  list [--from DAY] [--to DAY] [--label NAME] [--transcribed] [--limit N]",

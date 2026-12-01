@@ -185,6 +185,27 @@ public sealed class AgentCommandsTests : IDisposable
     }
 
     [Theory]
+    [InlineData("system", "system")]
+    [InlineData("ALL", "system")]
+    [InlineData("Chrome", "chrome")]
+    [InlineData("zoom", "zoom")]
+    [InlineData("firefox-esr", "firefox-esr")]
+    public void OnLinuxASourceIsAProgramName(string given, string source)
+    {
+        Assert.Equal(source, AgentCommands.Source(given, onLinux: true));
+    }
+
+    [Theory]
+    [InlineData("calls")]
+    [InlineData("Phone")]
+    public void OnLinuxPhoneCallsAreRefused(string given)
+    {
+        var failure = Assert.ThrowsAny<Exception>(() => AgentCommands.Source(given, onLinux: true));
+
+        Assert.Equal("Phone calls can't be recorded on this computer. Use system, chrome, or an app's program name such as zoom.", failure.Message);
+    }
+
+    [Theory]
     [InlineData("facetime")]
     [InlineData("zoom")]
     public async Task AnUnknownSourceIsExplained(string given)

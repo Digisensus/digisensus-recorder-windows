@@ -14,10 +14,14 @@ internal static class Tools
         Tool("start_recording", "Start a two-channel recording (left = other side, right = the user's microphone). The user sees a notification, and the tray icon says it is recording. Needs the control permission.",
             new()
             {
-                ["source"] = Property("string", "What to capture as the other side: “calls” (phone calls through Phone Link), “system” (all audio), “chrome”, or an app's executable name such as Zoom.exe. Omit to keep the user's current choice."),
+                ["source"] = Property("string", OperatingSystem.IsLinux()
+                    ? "What to capture as the other side: “system” (all audio), “chrome”, or an app's program name such as zoom. Omit to keep the user's current choice."
+                    : "What to capture as the other side: “calls” (phone calls through Phone Link), “system” (all audio), “chrome”, or an app's executable name such as Zoom.exe. Omit to keep the user's current choice."),
             }),
         Tool("stop_recording", "Stop the current recording. The reply's saved_recording has the new recording's id and path. Needs the control permission."),
-        Tool("set_auto_record", "Turn automatic recording of detected calls (Zoom, Meet, Teams, WhatsApp, phone…) on or off. Needs the control permission.",
+        Tool("set_auto_record", OperatingSystem.IsLinux()
+            ? "Turn automatic recording of detected calls (Zoom, Meet, Teams, Slack…) on or off. Needs the control permission."
+            : "Turn automatic recording of detected calls (Zoom, Meet, Teams, WhatsApp, phone…) on or off. Needs the control permission.",
             new() { ["enabled"] = Property("boolean") }, required: ["enabled"]),
         Tool("list_recordings", "List recordings, newest first, with their one-sentence headline when summarised.",
             new()
