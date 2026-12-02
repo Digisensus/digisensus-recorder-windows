@@ -21,7 +21,7 @@ public sealed class WindowsAppInfo : IAppInfo
 
     public string Distribution { get; } = IsPackaged()
         ? WindowsStore
-        : InstallSource.Distribution(WindowsDirect, "windows", IsInstalled ? WrittenSource() : null);
+        : InstallSource.Distribution(WindowsDirect, "windows", IsInstalled ? WrittenSource() : null, [InstallSource.Winget]);
 
     public bool ComesFromStore => Distribution == WindowsStore;
 
