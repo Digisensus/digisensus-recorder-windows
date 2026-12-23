@@ -10,6 +10,10 @@ namespace DigisensusRecorder.App;
 public sealed record Banner(string Glyph, string Tint, string Title, string Detail, string? Button = null, Action? Action = null)
 {
     public int DetailLines { get; init; } = 1;
+
+    public string? SecondButton { get; init; }
+
+    public Action? SecondAction { get; init; }
 }
 
 public sealed class BannerPresenter
@@ -45,7 +49,12 @@ public sealed class BannerPresenter
         var fade = new DoubleAnimation(0, TimeSpan.FromSeconds(0.25));
         fade.Completed += (_, _) =>
         {
-            if (!dismissTimer.IsEnabled) shown.Hide();
+            if (dismissTimer.IsEnabled) return;
+            shown.Content = null;
+            shown.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () =>
+            {
+                if (!dismissTimer.IsEnabled) shown.Hide();
+            });
         };
         shown.BeginAnimation(UIElement.OpacityProperty, fade);
     }
@@ -119,7 +128,7 @@ public sealed class BannerPresenter
         }
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(new TextBlock { Text = banner.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Palette.Brush("Ink"), TextTrimming = TextTrimming.CharacterEllipsis });
+        text.Children.Add(new TextBlock { Text = banner.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Palette.Brush("Ink"), TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = banner.DetailLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap });
         text.Children.Add(new TextBlock
         {
             Text = banner.Detail,
@@ -132,6 +141,24 @@ public sealed class BannerPresenter
             MaxHeight = DetailLineHeight * banner.DetailLines,
             Margin = new Thickness(0, 2, 0, 0),
         });
+        if (banner.SecondButton is { } secondTitle)
+        {
+            var second = new Button
+            {
+                Style = (Style)Application.Current.Resources["LinkButton"],
+                Content = secondTitle,
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 5, 0, 0),
+            };
+            second.Click += (_, _) =>
+            {
+                banner.SecondAction?.Invoke();
+                Dismiss();
+            };
+            text.Children.Add(second);
+        }
         row.Children.Add(text);
 
         return new Border

@@ -9,6 +9,7 @@ return args.FirstOrDefault() switch
     "detect" => WatchForCalls(args.Skip(1).ToArray()),
     "record" => Record(args.Skip(1).ToArray()),
     "selftest" => SelfTest(),
+    "titles" when args.Length > 1 => ListTitles(args[1]),
     _ => Usage(),
 };
 
@@ -21,6 +22,8 @@ static int Usage()
             Lists the microphones Windows offers.
         recorder-probe sessions
             Lists the apps that have the microphone open right now.
+        recorder-probe titles <name.exe>
+            Lists a program's window titles, front to back, without and with its pop-ups.
         recorder-probe detect [seconds]
             Watches for a call starting and ending (default 60 seconds).
         recorder-probe record <file.ogg> (--app <name.exe> | --pid <id> | --system) [--seconds <n>] [--process] [--whole-system]
@@ -40,6 +43,13 @@ static int ListMicrophones()
     return 0;
 }
 
+static int ListTitles(string executable)
+{
+    foreach (var title in CallDetector.PageTitles(executable, withPopUps: false)) Console.WriteLine($"window: {title}");
+    foreach (var title in CallDetector.PageTitles(executable, withPopUps: true)) Console.WriteLine($"any: {title}");
+    return 0;
+}
+
 static int ListSessions()
 {
     var processes = ProcessTable.Snapshot();
@@ -50,8 +60,8 @@ static int ListSessions()
         Console.WriteLine($"{(session.IsActive ? "active  " : "inactive")} pid {session.ProcessId,-6} {name,-28} on {session.Device}"
             + $"{(session.IsSystemSounds ? " (system sounds)" : "")}    [{ancestry}]");
     }
-    var call = CallDetector.CurrentCall();
-    Console.WriteLine(call is null ? "No call detected." : $"Call detected: {call.Label} ({call.Source})");
+    var call = CallDetector.CurrentCalls().FirstOrDefault();
+    Console.WriteLine(call is null ? "No call detected." : $"Call detected: {call.Label} ({call.Identity.Usual?.ToString() ?? "Ask"}) {call.Source}");
     return 0;
 }
 
@@ -63,10 +73,10 @@ static int WatchForCalls(string[] options)
     Console.WriteLine($"Watching for {seconds} seconds. Start and end a call now.");
     while (clock.Elapsed.TotalSeconds < seconds)
     {
-        var call = CallDetector.CurrentCall();
+        var call = CallDetector.CurrentCalls().FirstOrDefault();
         if (call != last)
         {
-            Console.WriteLine($"{clock.Elapsed.TotalSeconds,6:F1}s  {(call is null ? "no call" : $"{call.Label}  {call.Source}")}");
+            Console.WriteLine($"{clock.Elapsed.TotalSeconds,6:F1}s  {(call is null ? "no call" : $"{call.Label} ({call.Identity.Usual?.ToString() ?? "Ask"})  {call.Source}")}");
             last = call;
         }
         Thread.Sleep(1000);
@@ -95,7 +105,7 @@ static int Record(string[] options)
                     return 1;
                 }
                 var chosen = roots[0];
-                if (CallDetector.CurrentCall()?.Source is AudioSource.Application inCall && roots.Contains(inCall.ProcessId))
+                if (CallDetector.CurrentCalls().FirstOrDefault()?.Source is AudioSource.Application inCall && roots.Contains(inCall.ProcessId))
                 {
                     chosen = inCall.ProcessId;
                 }

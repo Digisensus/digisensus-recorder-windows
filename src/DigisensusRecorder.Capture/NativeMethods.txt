@@ -33,3 +33,4 @@ GetWindowThreadProcessId
 IsWindowVisible
 PropVariantClear
 IAudioRenderClient
+GetWindow

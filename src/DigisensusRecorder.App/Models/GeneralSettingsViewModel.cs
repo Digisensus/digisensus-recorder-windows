@@ -18,6 +18,7 @@ public sealed class GeneralSettingsViewModel : Observable
         this.library = library;
         this.language = language;
         Recorder = recorder;
+        AppRules = new AppRulesViewModel(recorder.Rules);
         Permissions = permissions;
         appLanguage = language.Chosen;
         AppLanguages =
@@ -37,6 +38,8 @@ public sealed class GeneralSettingsViewModel : Observable
     }
 
     public RecorderModel Recorder { get; }
+
+    public AppRulesViewModel AppRules { get; }
 
     public Permissions Permissions { get; }
 

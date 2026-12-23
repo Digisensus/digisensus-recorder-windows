@@ -12,6 +12,9 @@
             </Border>
             <TextBlock Text="{Binding Recorder.ElapsedText}" FontSize="64" FontWeight="Light" HorizontalAlignment="Center" Margin="0,6,0,0" />
             <TextBlock Text="{Binding LiveHint}" FontSize="14" Style="{StaticResource Secondary}" TextAlignment="Center" HorizontalAlignment="Center" />
+            <Button Style="{StaticResource LinkButton}" Content="{Binding Recorder.NeverRecordLabel}" Command="{Binding Recorder.NeverRecord}" FontSize="12"
+                    FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,8,0,0"
+                    Visibility="{Binding Recorder.NeverRecordLabel, Converter={StaticResource Shown}}" />
             <TextBlock Text="{Binding Recorder.Message}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}" TextWrapping="Wrap"
                        TextAlignment="Center" Margin="0,8,0,0" Visibility="{Binding Recorder.Message, Converter={StaticResource Shown}}" />
         </StackPanel>

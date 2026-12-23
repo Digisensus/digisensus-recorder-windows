@@ -77,6 +77,10 @@
 
             <Button Style="{StaticResource PanelRecordButton}" Click="ToggleRecording" IsEnabled="{Binding Recorder.IsBusy, Converter={StaticResource Negate}}" />
 
+            <Button Style="{StaticResource LinkButton}" Content="{Binding Recorder.NeverRecordLabel}" Command="{Binding Recorder.NeverRecord}" FontSize="12"
+                    FontWeight="SemiBold" HorizontalAlignment="Left" Margin="4,8,4,0"
+                    Visibility="{Binding Recorder.NeverRecordLabel, Converter={StaticResource Shown}}" />
+
             <Border x:Name="OutdatedCard" Style="{StaticResource Card}" Height="44" Padding="14,0" Margin="0,14,0,0" Visibility="Collapsed">
                 <DockPanel VerticalAlignment="Center">
                     <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE783;" FontSize="15" Foreground="{DynamicResource Palette.RecordInk}"

@@ -110,7 +110,7 @@ public sealed partial class LibraryViewModel : Observable
                 RecordingChanged();
                 Changed(nameof(DevicesHint));
             }
-            if (change.PropertyName is nameof(RecorderModel.Elapsed) or nameof(RecorderModel.CurrentCall)) ChangedAll(nameof(LiveTitle), nameof(LiveStatus));
+            if (change.PropertyName is nameof(RecorderModel.Elapsed) or nameof(RecorderModel.CurrentCall)) ChangedAll(nameof(LiveTitle), nameof(LiveStatus), nameof(LiveHint));
         };
         newest = library.Recordings.FirstOrDefault()?.Id;
         ShowLatestDay();

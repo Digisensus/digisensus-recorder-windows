@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
+using DigisensusRecorder.Capture;
 using DigisensusRecorder.Core;
 using Microsoft.Win32;
 using Forms = System.Windows.Forms;
@@ -172,7 +173,14 @@ public partial class RecorderApplication : Application
                 banner.Show(new Banner(Glyph.Record, "Record", L.T("Recording started"), recorder.RecordingName ?? "", L.T("Stop"), () =>
                 {
                     if (recorder.IsRecording) recorder.Toggle();
-                }), 6);
+                })
+                {
+                    SecondButton = recorder.NeverRecordLabel,
+                    SecondAction = () => recorder.NeverRecordCurrentCall(discarding: true),
+                }, recorder.NeverRecordLabel is null ? 6 : 10);
+                break;
+            case nameof(RecorderModel.UnknownCall) when recorder.UnknownCall is { } call:
+                AskAbout(call);
                 break;
             case nameof(RecorderModel.LastSaved) when recorder.LastSaved is { } file:
                 var offersFreeCalls = services.Library.TrialStatus is { IsOffer: true };
@@ -180,11 +188,19 @@ public partial class RecorderApplication : Application
                     offersFreeCalls ? L.T("Transcribe Free") : L.T("View"), () => View(file, offersFreeCalls)), 8);
                 PromptForFreeCalls(file);
                 break;
-            case nameof(RecorderModel.LastDiscarded) when recorder.LastDiscarded is { } call:
-                banner.Show(new Banner(Glyph.HangUp, "Secondary", L.T("{0} not answered", call), L.T("Nobody spoke, so nothing was kept.")), 6);
+            case nameof(RecorderModel.LastDiscarded) when recorder.LastDiscarded is { } discarded:
+                banner.Show(new Banner(Glyph.HangUp, "Secondary", L.T("{0} not answered", discarded), L.T("Nobody spoke, so nothing was kept.")), 6);
                 break;
         }
     }
+
+    private void AskAbout(DetectedCall call) =>
+        banner.Show(new Banner(Glyph.Microphone, "Record", L.T("{0} is using the microphone", call.Label),
+            L.T("Record it now and every time? You can change this in Settings."), L.T("Record"), () => services!.Recorder.AlwaysRecord(call))
+        {
+            DetailLines = 3,
+            SecondButton = L.T("Never record {0}", call.Label),
+        }, 30);
 
     private void View(string file, bool offersFreeCalls)
     {

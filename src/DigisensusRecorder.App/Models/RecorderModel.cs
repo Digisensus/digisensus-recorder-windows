@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Windows.Input;
 using System.Windows.Threading;
 using DigisensusRecorder.Audio;
 using DigisensusRecorder.Capture;
@@ -34,6 +35,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
     private readonly Dispatcher dispatcher;
     private readonly DispatcherTimer timer;
     private readonly CancellationTokenSource watching = new();
+    private readonly CallWatch watch;
 
     private string source = SystemSource;
     private string micID = "";
@@ -48,6 +50,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
     private float micLevel;
     private string liveNotes = "";
     private DetectedCall? currentCall;
+    private DetectedCall? unknownCall;
     private bool autoStarted;
     private string? lastFile;
     private string? lastSaved;
@@ -55,7 +58,6 @@ public sealed partial class RecorderModel : Observable, IDisposable
     private string? message;
 
     private DateTimeOffset? startedAt;
-    private int callStreak;
     private DateTimeOffset? lastCallSeen;
     private bool autoSuppressed;
     private PendingEncode? pendingEncode;
@@ -68,6 +70,9 @@ public sealed partial class RecorderModel : Observable, IDisposable
         this.settings = settings;
         this.log = log;
         this.dispatcher = dispatcher;
+        Rules = new CallRules(settings);
+        watch = new CallWatch(Rules);
+        NeverRecord = new Command(() => NeverRecordCurrentCall(discarding: false));
 
         source = settings.GetString("source") ?? SystemSource;
         micID = settings.GetString("mic") ?? "";
@@ -89,6 +94,10 @@ public sealed partial class RecorderModel : Observable, IDisposable
     }
 
     public LibraryStore Library { get; }
+
+    public CallRules Rules { get; }
+
+    public ICommand NeverRecord { get; }
 
     public string Folder { get; }
 
@@ -178,7 +187,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
         get => isRecording;
         private set
         {
-            if (Set(ref isRecording, value)) ChangedAll(nameof(RecordLabel), nameof(RecordingName));
+            if (Set(ref isRecording, value)) ChangedAll(nameof(RecordLabel), nameof(RecordingName), nameof(NeverRecordLabel));
         }
     }
 
@@ -222,13 +231,28 @@ public sealed partial class RecorderModel : Observable, IDisposable
     public DetectedCall? CurrentCall
     {
         get => currentCall;
-        private set => Set(ref currentCall, value);
+        private set
+        {
+            if (Set(ref currentCall, value)) Changed(nameof(NeverRecordLabel));
+        }
     }
+
+    public DetectedCall? UnknownCall
+    {
+        get => unknownCall;
+        private set => Set(ref unknownCall, value);
+    }
+
+    public string? NeverRecordLabel => IsRecording && AutoStarted && CurrentCall is { } call
+        ? L.T("Never record {0}", Recording.SourceTitle(call.Label)) : null;
 
     public bool AutoStarted
     {
         get => autoStarted;
-        private set => Set(ref autoStarted, value);
+        private set
+        {
+            if (Set(ref autoStarted, value)) Changed(nameof(NeverRecordLabel));
+        }
     }
 
     public string? LastFile
@@ -322,7 +346,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
             Directory.CreateDirectory(Folder);
             var began = DateTimeOffset.Now;
             var stamp = began.ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture);
-            var final = UnusedRecordingPath(Folder, $"rec-{stamp}" + (detected is null ? "" : $"-{detected.Label}"));
+            var final = UnusedRecordingPath(Folder, $"rec-{stamp}" + (detected is null ? "" : $"-{detected.Identity.FileLabel}"));
             var capture = RecordingFile.CapturePath(final);
             var microphone = MicID.Length == 0 ? null : MicID;
             var (balance, crosstalk, wholeSystem) = (AutoBalance, RemoveCrosstalk, RecordsWholeSystem);
@@ -335,9 +359,9 @@ public sealed partial class RecorderModel : Observable, IDisposable
             LiveNotes = "";
             AppHistory.Clear();
             MicHistory.Clear();
-            IsRecording = true;
             CurrentCall = detected;
             AutoStarted = detected is not null;
+            IsRecording = true;
             if (detected is not null) AutoStatus = L.T("Auto-recording {0} call", detected.Label);
             startedAt = DateTimeOffset.Now;
             Elapsed = TimeSpan.Zero;
@@ -357,7 +381,19 @@ public sealed partial class RecorderModel : Observable, IDisposable
         }
     }
 
-    public async Task StopAsync()
+    public void AlwaysRecord(DetectedCall call) => Rules.Set(RecordingChoice.Record, call.Identity.Rule(RecordingChoice.Record));
+
+    public void NeverRecordCurrentCall(bool discarding)
+    {
+        if (!IsRecording || !AutoStarted || CurrentCall is not { } call) return;
+        Rules.Set(RecordingChoice.Never, call.Identity.Rule(RecordingChoice.Never));
+        autoSuppressed = true;
+        _ = StopAsync(discarding);
+    }
+
+    public Task StopAsync() => StopAsync(discarding: false);
+
+    private async Task StopAsync(bool discarding)
     {
         if (!IsRecording || IsBusy) return;
         IsBusy = true;
@@ -387,15 +423,15 @@ public sealed partial class RecorderModel : Observable, IDisposable
             MicLevel = 0;
             AutoStarted = false;
 
-            if (unanswered)
+            if (unanswered || discarding)
             {
                 var label = CurrentCall?.Label ?? "Call";
-                log.Write($"discarding unanswered {label} call ({Path.GetFileName(LastFile) ?? "-"})");
+                log.Write($"discarding {(discarding ? "unwanted" : "unanswered")} {label} call ({Path.GetFileName(LastFile) ?? "-"})");
                 if (pendingEncode is { } discarded) TryDelete(discarded.Capture);
                 if (LastFile is { } last) TryDelete(last);
                 pendingEncode = null;
                 LastFile = null;
-                LastDiscarded = Recording.ChannelNameFor(CurrentCall?.Label);
+                if (!discarding) LastDiscarded = Recording.ChannelNameFor(CurrentCall?.Label);
                 return;
             }
 
@@ -492,10 +528,10 @@ public sealed partial class RecorderModel : Observable, IDisposable
             while (await everySecond.WaitForNextTickAsync(cancellation))
             {
                 if (!autoRecord) continue;
-                DetectedCall? call = null;
+                IReadOnlyList<DetectedCall> calls = [];
                 try
                 {
-                    call = CallDetector.CurrentCall();
+                    calls = CallDetector.CurrentCalls();
                     detectionFailure = null;
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
@@ -504,7 +540,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
                 }
                 try
                 {
-                    await dispatcher.InvokeAsync(() => PollCalls(call));
+                    await dispatcher.InvokeAsync(() => PollCalls(calls));
                 }
                 catch (Exception error) when (error is not OperationCanceledException)
                 {
@@ -525,7 +561,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
         log.Write($"call detection failed: {described}");
     }
 
-    private void PollCalls(DetectedCall? call)
+    private void PollCalls(IReadOnlyList<DetectedCall> calls)
     {
         if (!AutoRecord)
         {
@@ -533,20 +569,22 @@ public sealed partial class RecorderModel : Observable, IDisposable
             return;
         }
         var now = DateTimeOffset.Now;
-        if (call is not null)
+        var recorded = IsRecording && AutoStarted ? CurrentCall : null;
+        var news = watch.Follow([.. calls.Select(call => call.Identity)], recorded?.Identity, !IsRecording && !IsBusy, now);
+        if (news.Unknown is { } unknown) UnknownCall = calls.First(call => call.Identity == unknown);
+        if (news.Ongoing is { } ongoing)
         {
             lastCallSeen = now;
-            callStreak += 1;
-            if (!IsRecording && !IsBusy && !autoSuppressed && callStreak >= 3) _ = StartAsync(call);
+            if (recorded is not null) CurrentCall = recorded with { Identity = ongoing };
+            if (!IsRecording && !IsBusy && !autoSuppressed && news.IsSteady) _ = StartAsync(calls.First(call => call.Identity == ongoing));
             if (!IsRecording)
             {
                 AutoStatus = autoSuppressed
-                    ? L.T("{0} call – not recording", call.Label) : L.T("{0} call detected…", call.Label);
+                    ? L.T("{0} call – not recording", ongoing.Name) : L.T("{0} call detected…", ongoing.Name);
             }
         }
         else
         {
-            callStreak = 0;
             var callEnded = now - (lastCallSeen ?? DateTimeOffset.MinValue) > CallEndGrace;
             if (callEnded) autoSuppressed = false;
             if (IsRecording && AutoStarted && !IsBusy && callEnded) _ = StopAsync();
@@ -563,10 +601,9 @@ public sealed partial class RecorderModel : Observable, IDisposable
         var chosen = roots[0];
         try
         {
-            if (CallDetector.CurrentCall()?.Source is AudioSource.Application inCall && roots.Contains(inCall.ProcessId))
-            {
-                chosen = inCall.ProcessId;
-            }
+            var inCall = CallDetector.CurrentCalls().Select(call => call.Source).OfType<AudioSource.Application>()
+                .FirstOrDefault(application => roots.Contains(application.ProcessId));
+            if (inCall is not null) chosen = inCall.ProcessId;
         }
         catch (Exception error) when (AudioFailure.Is(error))
         {

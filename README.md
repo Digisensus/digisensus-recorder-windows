@@ -29,6 +29,8 @@ Recordings stay on your PC. Made by [Digisensus.com](https://digisensus.com). Di
 
 Calls are recorded with the other side on the left channel and your microphone on the right, as an Ogg Opus file that stays on your computer.
 
+You choose which apps are recorded. Known call apps and meetings in a browser start by themselves, a YouTube video or a Google voice search never does, and the app asks once about any other app that uses the microphone. “Never record” is one click in the banner, and every choice is in Settings › General. To tell a meeting from another website, the app reads the titles of the browser's windows on your computer; they are not sent anywhere.
+
 ## Transcripts and summaries
 
 Recording is free with no account, and nothing is uploaded unless you ask for a transcript. Try Digisensus on your first 3 calls with no sign-up and no email; after that it stays free, up to 3 hours of transcripts a day, once you sign in with your email (no password). Digisensus transcribes calls in [100 languages](docs/screenshots/languages.png) and detects the language by itself. When several people speak on the other side, a transcript made by Digisensus tells them apart as Speaker 1, Speaker 2 and so on, and you can give each of them a name. Or use your own server (any OpenAI-compatible speech-to-text and chat server, such as Ollama or LM Studio), or a cloud AI provider with your own API key. Or skip AI entirely.

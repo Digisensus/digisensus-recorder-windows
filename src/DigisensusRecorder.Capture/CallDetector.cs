@@ -1,3 +1,5 @@
+using DigisensusRecorder.Core;
+
 namespace DigisensusRecorder.Capture;
 
 public abstract record AudioSource
@@ -7,7 +9,10 @@ public abstract record AudioSource
     public sealed record SystemAudio : AudioSource;
 }
 
-public sealed record DetectedCall(string Label, AudioSource Source);
+public sealed record DetectedCall(CallIdentity Identity, AudioSource Source)
+{
+    public string Label => Identity.Name;
+}
 
 public static class CallDetector
 {
@@ -39,49 +44,61 @@ public static class CallDetector
         new("vivaldi.exe", "Vivaldi", IsBrowser: true),
     ];
 
-    private static readonly (string Keyword, string Label)[] WebMeetings =
-    [
-        ("Meet", "Meet"), ("Zoom", "Zoom"), ("Microsoft Teams", "Teams"), ("Whereby", "Whereby"),
-        ("Jitsi", "Jitsi"), ("Webex", "Webex"), ("Slack", "Slack"), ("Discord", "Discord"),
-    ];
+    private const string WebViewHost = "msedgewebview2.exe";
 
-    public static DetectedCall? CurrentCall()
+    private static readonly WebCalls Web = new();
+
+    public static bool IsBrowser(string key) => KnownApps.Any(app => app.IsBrowser && app.Label == key);
+
+    public static IReadOnlyList<DetectedCall> CurrentCalls()
     {
         var recording = MicrophoneUse.ProcessesRecording();
-        if (recording.Count == 0) return null;
+        if (recording.Count == 0) return [];
         var processes = ProcessTable.Snapshot();
-
-        if (Environment.GetEnvironmentVariable("DSREC_DETECT_PROCESS") is { Length: > 0 } test)
-        {
-            foreach (var processId in recording)
-            {
-                var name = processes.Name(processId);
-                if (name is not null && SameExecutable(name, test))
-                {
-                    return new DetectedCall("Test", new AudioSource.Application(processId, name));
-                }
-            }
-        }
-
-        foreach (var processId in recording)
-        {
-            if (OwningApp(processId, processes) is not { } owner) continue;
-            var label = owner.App.IsBrowser
-                ? WebMeetingLabel(owner.App.ExecutableName, processes) ?? owner.App.Label
-                : owner.App.Label;
-            return new DetectedCall(label, new AudioSource.Application(owner.RootProcessId, owner.App.ExecutableName));
-        }
-        return null;
+        return [.. TestCalls(recording, processes)
+            .Concat(recording.Select(processId => CallIn(processId, processes)).OfType<DetectedCall>())
+            .DistinctBy(call => call.Identity.Key)];
     }
 
-    public static string? LabelForWindowTitles(IEnumerable<string> titles)
+    public static string? LabelForWindowTitles(IEnumerable<string> titles) => WebCalls.MeetingIn(titles);
+
+    public static IReadOnlyList<string> PageTitles(string executableName, bool withPopUps) =>
+        WindowTitles.OfProcesses(ProcessTable.Snapshot().WithName(executableName).ToHashSet(), withPopUps);
+
+    private static IEnumerable<DetectedCall> TestCalls(IReadOnlySet<uint> recording, ProcessTable processes)
     {
-        var all = titles.ToList();
-        foreach (var (keyword, label) in WebMeetings)
+        if (Environment.GetEnvironmentVariable("DSREC_DETECT_PROCESS") is not { Length: > 0 } test) yield break;
+        foreach (var processId in recording)
         {
-            if (all.Any(title => title.Contains(keyword, StringComparison.Ordinal))) return label;
+            if (processes.Name(processId) is { } name && SameExecutable(name, test))
+            {
+                yield return new DetectedCall(new CallIdentity("Test", "Test", name, RecordingChoice.Record), new AudioSource.Application(processId, name));
+            }
         }
-        return null;
+    }
+
+    private static DetectedCall? CallIn(uint processId, ProcessTable processes)
+    {
+        if (OwningApp(processId, processes) is not { } owner) return UnknownApp(processId, processes);
+        var (app, root) = owner;
+        var identity = app.IsBrowser
+            ? Web.Identify(app.Label, app.ExecutableName, TitlesOf(app.ExecutableName, processes), DateTimeOffset.Now)
+            : new CallIdentity(app.Label, app.Label, app.ExecutableName, RecordingChoice.Record);
+        return new DetectedCall(identity, new AudioSource.Application(root, app.ExecutableName));
+    }
+
+    private static DetectedCall? UnknownApp(uint processId, ProcessTable processes)
+    {
+        var line = processes.SelfAndAncestors(processId)
+            .Select(id => (Id: id, Name: processes.Name(id) ?? ""))
+            .SkipWhile(process => SameExecutable(process.Name, WebViewHost))
+            .ToList();
+        if (line.Count == 0 || line[0].Name.Length == 0) return null;
+        var name = line[0].Name;
+        var root = line.TakeWhile(process => SameExecutable(process.Name, name)).Last().Id;
+        if (ProgramDescription.Of(root, name) is not { IsPartOfWindows: false } program) return null;
+        return new DetectedCall(
+            new CallIdentity(name.ToLowerInvariant(), program.Name, name, null), new AudioSource.Application(root, name));
     }
 
     private static (KnownApp App, uint RootProcessId)? OwningApp(uint processId, ProcessTable processes)
@@ -109,8 +126,8 @@ public static class CallDetector
         return app is null ? null : (app, root);
     }
 
-    private static string? WebMeetingLabel(string executableName, ProcessTable processes) =>
-        LabelForWindowTitles(WindowTitles.OfProcesses(processes.WithName(executableName).ToHashSet()));
+    private static IReadOnlyList<string> TitlesOf(string executableName, ProcessTable processes) =>
+        WindowTitles.OfProcesses(processes.WithName(executableName).ToHashSet());
 
     private static bool SameExecutable(string name, string other)
     {
