@@ -16,6 +16,11 @@ public static class RecordingMenu
         menu.Items.Add(Item(transcribed ? L.T("Transcribe Again") : L.T("Transcribe"), () => library.Transcribe(recording), !isOff));
         menu.Items.Add(Item(recording.SummaryLong is null ? L.T("Summarize") : L.T("Summarize Again"),
             () => library.Summarize(recording), !isOff && transcribed));
+        if (library.Library.AI.Submission.IsOn)
+        {
+            menu.Items.Add(Item(recording.SubmissionStatus == SubmissionStatus.Done ? L.T("Submit Again") : L.T("Submit"),
+                () => library.Submit(recording), library.Library.CanSubmit(recording)));
+        }
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(L.T("Copy Transcript"), () => library.CopyTranscript(recording), transcribed));
         var export = new MenuItem { Header = L.T("Export Transcript"), IsEnabled = transcribed };

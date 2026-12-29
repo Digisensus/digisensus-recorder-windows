@@ -56,7 +56,6 @@ public sealed class TranscriptionError : Exception
 public sealed class TranscriptionClient(
     TranscriptionSettings settings, AppHttp http, AppVersion appVersion, IRecordingAudio audio, IAppLog? log = null, TimeProvider? time = null)
 {
-    private const int LowestUploadBitrate = 24_000;
     private const int DigisensusChannelBitrate = 32_000;
     private const int OwnServerChannelBitrate = 12_000;
 
@@ -175,7 +174,7 @@ public sealed class TranscriptionClient(
             }
             finally
             {
-                TryDelete(mono);
+                UploadCopy.Delete(mono);
             }
         }
         return new TranscriptionResult(Coalesced([.. turns.OrderBy(turn => turn.Start)]), language);
@@ -232,15 +231,18 @@ public sealed class TranscriptionClient(
         }
         finally
         {
-            if (copy is not null) TryDelete(copy);
+            if (copy is not null) UploadCopy.Delete(copy);
         }
     }
 
     private async Task<(int Status, JsonElement Json)> SendAsync(
         string file, Uri url, IReadOnlyDictionary<string, string> fields, CancellationToken cancellation)
     {
-        var boundary = $"digisensus-recorder-{Guid.NewGuid().ToString().ToUpperInvariant()}";
-        using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new MultipartUpload(boundary, fields, file) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, url)
+        {
+            Content = new MultipartUpload(fields.OrderBy(field => field.Key, StringComparer.Ordinal), "file", "audio" + Path.GetExtension(file),
+                "application/octet-stream", file),
+        };
         request.Authorize(Settings.ApiKey, Settings.Provider, appVersion);
 
         var reply = await http.SendAsync(request, TimeSpan.FromSeconds(3600), cancellation).ConfigureAwait(false);
@@ -251,23 +253,14 @@ public sealed class TranscriptionClient(
 
     private string? CopyThatFits(string file, CancellationToken cancellation)
     {
-        if (Settings.Provider != AIProvider.Digisensus || new FileInfo(file).Length <= LargestUpload) return null;
-        if (audio.Duration(file) is not { } duration || duration <= 0) throw TranscriptionError.TooLarge(LargestUpload);
-        var bitrate = Math.Max(LowestUploadBitrate, (int)(LargestUpload * 8 / duration * 0.9));
-        while (true)
+        if (Settings.Provider != AIProvider.Digisensus) return null;
+        try
         {
-            cancellation.ThrowIfCancellationRequested();
-            var copy = audio.Copy(file, bitrate, cancellation);
-            var size = new FileInfo(copy).Length;
-            if (size <= LargestUpload)
-            {
-                log.Write(string.Create(CultureInfo.InvariantCulture,
-                    $"uploading a {bitrate / 1000} kbps copy of {Path.GetFileName(file)}, {size} bytes"));
-                return copy;
-            }
-            TryDelete(copy);
-            if (bitrate == LowestUploadBitrate) throw TranscriptionError.TooLarge(LargestUpload);
-            bitrate = Math.Max(LowestUploadBitrate, (int)(bitrate * (double)LargestUpload / size * 0.9));
+            return UploadCopy.ThatFits(LargestUpload, file, audio, log, cancellation);
+        }
+        catch (UploadTooLargeException error)
+        {
+            throw TranscriptionError.TooLarge(error.Limit);
         }
     }
 
@@ -374,57 +367,6 @@ public sealed class TranscriptionClient(
         catch (Exception error) when (error is not OperationCanceledException)
         {
             throw TranscriptionError.Unsplittable(error.Message);
-        }
-    }
-
-    private static void TryDelete(string file)
-    {
-        try
-        {
-            File.Delete(file);
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
-
-    private sealed class MultipartUpload : HttpContent
-    {
-        private readonly byte[] head;
-        private readonly byte[] tail;
-        private readonly string file;
-        private readonly long fileLength;
-
-        public MultipartUpload(string boundary, IReadOnlyDictionary<string, string> fields, string file)
-        {
-            var text = new StringBuilder();
-            foreach (var (name, value) in fields.OrderBy(field => field.Key, StringComparer.Ordinal))
-            {
-                text.Append($"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n");
-            }
-            text.Append($"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.{Path.GetExtension(file).TrimStart('.')}\"\r\n");
-            text.Append("Content-Type: application/octet-stream\r\n\r\n");
-            head = Encoding.UTF8.GetBytes(text.ToString());
-            tail = Encoding.UTF8.GetBytes($"\r\n--{boundary}--\r\n");
-            this.file = file;
-            fileLength = new FileInfo(file).Length;
-            Headers.TryAddWithoutValidation("Content-Type", $"multipart/form-data; boundary={boundary}");
-        }
-
-        protected override async Task SerializeToStreamAsync(Stream stream, System.Net.TransportContext? context)
-        {
-            await stream.WriteAsync(head).ConfigureAwait(false);
-            await using (var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true))
-            {
-                await input.CopyToAsync(stream, 1 << 20).ConfigureAwait(false);
-            }
-            await stream.WriteAsync(tail).ConfigureAwait(false);
-        }
-
-        protected override bool TryComputeLength(out long length)
-        {
-            length = head.Length + fileLength + tail.Length;
-            return true;
         }
     }
 }

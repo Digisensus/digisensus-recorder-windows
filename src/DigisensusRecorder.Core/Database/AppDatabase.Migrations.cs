@@ -96,6 +96,13 @@ public sealed partial class AppDatabase
             """ALTER TABLE "transcriptSegment" ADD COLUMN "speaker" INTEGER""",
             """ALTER TABLE "recording" ADD COLUMN "speakers" TEXT""",
         ]),
+        ("v9 submissions",
+        [
+            """ALTER TABLE "recording" ADD COLUMN "submissionStatus" TEXT NOT NULL DEFAULT 'none'""",
+            """ALTER TABLE "recording" ADD COLUMN "submittedAt" DATETIME""",
+            """ALTER TABLE "recording" ADD COLUMN "submissionError" TEXT""",
+            """ALTER TABLE "recording" ADD COLUMN "submissionKey" TEXT""",
+        ]),
     ];
 
     private void Migrate()

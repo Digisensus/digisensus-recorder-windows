@@ -24,6 +24,7 @@ public enum SettingsTab
 {
     General,
     AI,
+    Submission,
     Advanced,
     License,
 }
@@ -393,6 +394,8 @@ public sealed partial class LibraryViewModel : Observable
     public void Transcribe(Recording recording, bool? summarizeAfter = null) => _ = library.TranscribeAsync(recording, summarizeAfter);
 
     public void Summarize(Recording recording) => _ = library.SummarizeAsync(recording);
+
+    public void Submit(Recording recording) => _ = library.SubmitAsync(recording);
 
     public void CopyTranscript(Recording recording) =>
         Clipboard.SetText(library.TranscriptExport(recording).Render(TranscriptFormat.Text));

@@ -307,6 +307,26 @@ public sealed partial class CallDetailViewModel : Observable
 
     public bool CanExport => HasTranscriptDone;
 
+    public bool ShowsSubmission => library.AI.Submission.IsOn;
+
+    public bool IsSubmitted => recording.SubmissionStatus == SubmissionStatus.Done;
+
+    public string SubmissionNote => recording.SubmissionStatus switch
+    {
+        SubmissionStatus.Pending => L.T("Submitting…"),
+        SubmissionStatus.Done => L.T("Submitted {0}", (recording.SubmittedAt ?? recording.StartedAt).LocalDateTime.ToString("g", CultureInfo.CurrentCulture)),
+        _ => "",
+    };
+
+    public string SubmissionFailure =>
+        recording.SubmissionStatus == SubmissionStatus.Failed ? recording.SubmissionError ?? "" : "";
+
+    public bool OffersSubmit => recording.SubmissionStatus is SubmissionStatus.None or SubmissionStatus.Failed;
+
+    public string SubmitTitle => recording.SubmissionStatus == SubmissionStatus.Failed ? L.T("Submit Again") : L.T("Submit");
+
+    public bool CanSubmit => library.CanSubmit(recording);
+
     public string NewTag
     {
         get => newTag;
@@ -567,7 +587,9 @@ public sealed partial class CallDetailViewModel : Observable
             nameof(HasPoints), nameof(SummaryError), nameof(HasSummaryError), nameof(CanRedo), nameof(HasDecisions),
             nameof(ProgressTitle), nameof(ProgressDetail), nameof(OfferTitle), nameof(OfferDetail), nameof(OfferButton),
             nameof(OfferError), nameof(HasOfferError), nameof(TranscribeMenuTitle), nameof(SummarizeMenuTitle),
-            nameof(CanTranscribe), nameof(CanSummarize), nameof(CanExport), nameof(FilePath));
+            nameof(CanTranscribe), nameof(CanSummarize), nameof(CanExport), nameof(FilePath),
+            nameof(ShowsSubmission), nameof(IsSubmitted), nameof(SubmissionNote), nameof(SubmissionFailure), nameof(OffersSubmit),
+            nameof(SubmitTitle), nameof(CanSubmit));
     }
 
     private static string? Upper(string? topic) => topic?.ToUpper(CultureInfo.CurrentCulture);

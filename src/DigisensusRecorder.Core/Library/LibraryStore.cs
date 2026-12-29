@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace DigisensusRecorder.Core;
 
-public sealed class LibraryStore : IDisposable
+public sealed partial class LibraryStore : IDisposable
 {
     private readonly AppDatabase database;
     private readonly AppHttp http;
@@ -50,6 +50,7 @@ public sealed class LibraryStore : IDisposable
         this.time = time ?? TimeProvider.System;
         calendarWriter = new CalendarWriter(links);
         database.RecordingsChanged += ReloadRecordings;
+        ai.Changed += StopSubmittingWhenItMust;
         ReloadRecordings();
     }
 
@@ -155,14 +156,21 @@ public sealed class LibraryStore : IDisposable
     public void Dispose()
     {
         database.RecordingsChanged -= ReloadRecordings;
+        AI.Changed -= StopSubmittingWhenItMust;
         lock (gate)
         {
             foreach (var job in transcriptionJobs.Values) job.Cancel();
             transcriptionJobs.Clear();
+            isDisposed = true;
         }
+        StopSubmitting((_, _) => true);
     }
 
-    public Task StartAsync() => Task.WhenAll(SyncFolderAsync(), ResumeTranscriptions());
+    public Task StartAsync()
+    {
+        TryDatabase(() => database.FailPendingSubmissions(SubmissionError.Interrupted));
+        return Task.WhenAll(SyncFolderAsync(), ResumeTranscriptions());
+    }
 
     public void AddTag(string tag, Recording recording)
     {
@@ -256,11 +264,13 @@ public sealed class LibraryStore : IDisposable
                 return Task.CompletedTask;
             }
             database.SetFile(RecordingFiles.Size(file), duration, id);
+            var submission = SubmitNewCall(id);
             if (AI.AutoTranscribe && AI.Service != AIService.Off && TranscribesNewCallsByItself && TranscriptionSettings() is not null
                 && database.Recording(id) is { } saved)
             {
-                return TranscribeAsync(saved);
+                return Task.WhenAll(submission, TranscribeAsync(saved));
             }
+            return submission;
         }
         catch (Exception error) when (AppDatabase.IsDatabaseError(error))
         {
@@ -761,6 +771,7 @@ public sealed class LibraryStore : IDisposable
             if (transcriptionJobs.Remove(id, out var job)) job.Cancel();
             transcribing.Remove(id);
         });
+        CancelSubmission(id);
         var cancelled = recording.TranscriptJobID is { } jobID && TranscriptionSettings() is { Provider: AIProvider.Digisensus } resolved
             ? Client(resolved).CancelAsync(jobID)
             : Task.CompletedTask;

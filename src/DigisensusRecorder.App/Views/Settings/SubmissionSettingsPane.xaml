@@ -1,0 +1,98 @@
+<UserControl x:Class="DigisensusRecorder.App.SubmissionSettingsPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DigisensusRecorder.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel MaxWidth="760" Margin="24,20,24,24">
+
+            <Border Style="{StaticResource Card}">
+                <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                    <app:SettingsRow Title="{app:T 'Submit calls to your endpoint'}" Detail="{app:T 'Adds a Submit button to every call.'}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding IsEnabled}" AutomationProperties.Name="{app:T 'Submit calls to your endpoint'}" />
+                    </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Submit new calls automatically'}" Visibility="{Binding IsEnabled, Converter={StaticResource Shown}}"
+                                     Detail="{app:T 'Sends the audio of every new recording to your endpoint when the call ends. Telling others is up to you.'}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SubmitsNewCalls}" IsEnabled="{Binding CanSubmitNewCalls}"
+                                  AutomationProperties.Name="{app:T 'Submit new calls automatically'}" />
+                    </app:SettingsRow>
+                </app:DividedStack>
+            </Border>
+
+            <StackPanel Visibility="{Binding IsEnabled, Converter={StaticResource Shown}}">
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Endpoint'}" />
+                <Border Style="{StaticResource Card}">
+                    <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                        <app:SettingsRow Title="{app:T 'Address'}">
+                            <Grid Width="400">
+                                <TextBox x:Name="Address" Style="{StaticResource SettingsField}" Text="{Binding Endpoint, UpdateSourceTrigger=PropertyChanged}"
+                                         LostKeyboardFocus="CommitEndpoint" KeyDown="CommitEndpointOnEnter"
+                                         AutomationProperties.Name="{app:T 'Address'}" />
+                                <TextBlock Style="{StaticResource Prompt}" Text="https://example.com/api/v1/conversations"
+                                           Visibility="{Binding Text, ElementName=Address, Converter={StaticResource Hidden}}" />
+                            </Grid>
+                        </app:SettingsRow>
+                        <app:SettingsRow Title="{app:T 'Bearer token'}"
+                                         Detail="{app:T 'Optional. Cleared when the address changes to another server.'}">
+                            <app:KeyBox Width="400" Password="{Binding Token}" Prompt="{app:T 'Optional'}" />
+                        </app:SettingsRow>
+                        <Border Padding="16,10" Visibility="{Binding SendsTokenInTheClear, Converter={StaticResource Shown}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Warning}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}"
+                                           Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{app:T 'Warning: this address is http, so the API key travels unencrypted.'}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </app:DividedStack>
+                </Border>
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'JSON data'}" />
+                <Border Style="{StaticResource Card}">
+                    <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                        <TextBox x:Name="Payload" Style="{StaticResource PlainTextBox}" Text="{Binding Payload, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="False" Height="220"
+                                 Margin="16,12" FontFamily="Consolas, Courier New" FontSize="13" FlowDirection="LeftToRight"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                 AutomationProperties.Name="{app:T 'JSON data'}" />
+                        <DockPanel Margin="16,10">
+                            <Button DockPanel.Dock="Left" Style="{StaticResource SoftButton}" Content="{app:T 'Insert Call Time'}" Click="InsertCallTime" />
+                            <Button DockPanel.Dock="Left" Style="{StaticResource SoftButton}" Content="{app:T 'Insert App Name'}" Click="InsertAppName" Margin="8,0,16,0" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding PayloadIsInvalid, Converter={StaticResource Shown}}">
+                                <TextBlock Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Warning}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}"
+                                           Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{app:T 'This isn\'t a valid JSON object.'}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+                    </app:DividedStack>
+                </Border>
+                <TextBlock Style="{StaticResource RowDetail}" Margin="16,6,16,0"
+                           Text="{app:T 'Sent with every call. Put the call time and the app\'s name where your endpoint expects them.'}" />
+
+                <TextBlock Style="{StaticResource SectionTitle}" Text="{app:T 'Format'}" />
+                <Border Style="{StaticResource Card}">
+                    <app:DividedStack DividerBrush="{DynamicResource Palette.Border}">
+                        <app:SettingsRow Title="{app:T 'Send the data as'}">
+                            <ComboBox Style="{StaticResource PopUp}"
+                                      MinWidth="280" ItemsSource="{Binding Formats}" SelectedValue="{Binding Format}"
+                                      AutomationProperties.Name="{app:T 'Send the data as'}" />
+                        </app:SettingsRow>
+                        <app:SettingsRow Title="{app:T 'Name of the JSON field'}" Visibility="{Binding SendsWholeJSON, Converter={StaticResource Shown}}">
+                            <TextBox Style="{StaticResource SettingsField}" Width="400" Text="{Binding JSONField, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{app:T 'Name of the JSON field'}" />
+                        </app:SettingsRow>
+                        <app:SettingsRow Title="{app:T 'Name of the audio field'}">
+                            <TextBox Style="{StaticResource SettingsField}" Width="400" Text="{Binding FileField, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{app:T 'Name of the audio field'}" />
+                        </app:SettingsRow>
+                        <app:SettingsRow Title="{app:T 'Largest file, MB'}"
+                                         Detail="{app:T 'Longer calls are sent as a smaller copy. The recording itself doesn\'t change.'}">
+                            <TextBox Style="{StaticResource SettingsField}" Width="100" Text="{Binding LargestFile, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="{app:T 'Largest file, MB'}" />
+                        </app:SettingsRow>
+                    </app:DividedStack>
+                </Border>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

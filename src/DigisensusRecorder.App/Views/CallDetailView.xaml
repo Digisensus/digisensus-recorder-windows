@@ -106,6 +106,16 @@
                          KeyDown="TitleKeyDown" LostFocus="SaveNow" AutomationProperties.Name="{app:T 'Call name'}" />
             </Grid>
             <WrapPanel x:Name="Meta" Margin="0,8,0,0" />
+            <DockPanel Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="{Binding ShowsSubmission, Converter={StaticResource Shown}}">
+                <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Content="{Binding SubmitTitle}" IsEnabled="{Binding CanSubmit}" Click="Submit"
+                        VerticalAlignment="Center" Visibility="{Binding OffersSubmit, Converter={StaticResource Shown}}" />
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="{x:Static app:Glyph.Check}" FontSize="12" Foreground="{DynamicResource Palette.Good}"
+                           Margin="0,0,6,0" VerticalAlignment="Center" Visibility="{Binding IsSubmitted, Converter={StaticResource Shown}}" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding SubmissionNote}" FontSize="12" Foreground="{DynamicResource Palette.Secondary}"
+                           VerticalAlignment="Center" Visibility="{Binding SubmissionNote, Converter={StaticResource Shown}}" />
+                <TextBlock Text="{Binding SubmissionFailure}" FontSize="12" Foreground="{DynamicResource Palette.RecordInk}" TextWrapping="Wrap"
+                           Margin="0,0,10,0" VerticalAlignment="Center" Visibility="{Binding SubmissionFailure, Converter={StaticResource Shown}}" />
+            </DockPanel>
         </StackPanel>
 
         <Grid DockPanel.Dock="Top" Margin="0,16,0,0">

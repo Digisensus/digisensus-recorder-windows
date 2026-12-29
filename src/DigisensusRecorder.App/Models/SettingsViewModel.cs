@@ -13,6 +13,7 @@ public sealed class SettingsViewModel : Observable
             services.Recorder, services.Library, services.Language, services.Permissions, relaunch, dispatcher);
         AI = new AISettingsViewModel(
             services.Library, services.Settings, services.Language, services.Http, services.Version, services.Shell, dispatcher);
+        Submission = new SubmissionSettingsViewModel(services.Library.AI);
         Advanced = new AdvancedSettingsViewModel(services.Settings, services.Version, services.Updates, services.Recorder, services.Shell);
         License = new LicenseSettingsViewModel(services.Version, services.Shell);
         AI.PropertyChanged += (_, _) => ActivateOwnServices();
@@ -21,6 +22,8 @@ public sealed class SettingsViewModel : Observable
     public GeneralSettingsViewModel General { get; }
 
     public AISettingsViewModel AI { get; }
+
+    public SubmissionSettingsViewModel Submission { get; }
 
     public AdvancedSettingsViewModel Advanced { get; }
 

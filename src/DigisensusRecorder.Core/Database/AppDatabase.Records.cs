@@ -6,7 +6,7 @@ public sealed partial class AppDatabase
         "fileName, startedAt, duration, sourceLabel, sourceBundleID, autoStarted, format, sizeBytes, title, notes, "
         + "transcriptStatus, transcriptLanguage, transcriptModel, fileMissing, summaryShort, summaryLong, summaryModel, "
         + "summaryTopic, summaryPoints, summaryDecisions, summaryActions, speakers, tags, transcriptJobID, "
-        + "transcriptJobStartedAt, transcriptJobPolls";
+        + "transcriptJobStartedAt, transcriptJobPolls, submissionStatus, submittedAt, submissionError, submissionKey";
 
     private static readonly string RecordingInsert =
         $"INSERT INTO recording (id, {RecordingColumns}) VALUES ($id, {Placeholders(RecordingColumns)})";
@@ -54,6 +54,10 @@ public sealed partial class AppDatabase
         ("$transcriptJobID", recording.TranscriptJobID),
         ("$transcriptJobStartedAt", recording.TranscriptJobStartedAt is { } started ? DatabaseDate.Text(started) : null),
         ("$transcriptJobPolls", recording.TranscriptJobPolls),
+        ("$submissionStatus", recording.SubmissionStatus.RawValue()),
+        ("$submittedAt", recording.SubmittedAt is { } submitted ? DatabaseDate.Text(submitted) : null),
+        ("$submissionError", recording.SubmissionError),
+        ("$submissionKey", recording.SubmissionKey),
     ];
 
     private static Recording ReadRecording(Row row) => new()
@@ -85,6 +89,10 @@ public sealed partial class AppDatabase
         TranscriptJobID = row.Text("transcriptJobID"),
         TranscriptJobStartedAt = row.Date("transcriptJobStartedAt"),
         TranscriptJobPolls = (int)row.Required(row.Integer("transcriptJobPolls"), "transcriptJobPolls"),
+        SubmissionStatus = row.Required(SubmissionStatusExtensions.FromRawValue(row.Text("submissionStatus")), "submissionStatus"),
+        SubmittedAt = row.Date("submittedAt"),
+        SubmissionError = row.Text("submissionError"),
+        SubmissionKey = row.Text("submissionKey"),
     };
 
     private static TranscriptSegment ReadSegment(Row row) => new()

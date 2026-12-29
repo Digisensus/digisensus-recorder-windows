@@ -30,6 +30,34 @@ public static class TranscriptStatusExtensions
     };
 }
 
+public enum SubmissionStatus
+{
+    None,
+    Pending,
+    Done,
+    Failed,
+}
+
+public static class SubmissionStatusExtensions
+{
+    public static string RawValue(this SubmissionStatus status) => status switch
+    {
+        SubmissionStatus.Pending => "pending",
+        SubmissionStatus.Done => "done",
+        SubmissionStatus.Failed => "failed",
+        _ => "none",
+    };
+
+    public static SubmissionStatus? FromRawValue(string? rawValue) => rawValue switch
+    {
+        "none" => SubmissionStatus.None,
+        "pending" => SubmissionStatus.Pending,
+        "done" => SubmissionStatus.Done,
+        "failed" => SubmissionStatus.Failed,
+        _ => null,
+    };
+}
+
 public sealed record Recording
 {
     public const string DatabaseTableName = "recording";
@@ -61,6 +89,10 @@ public sealed record Recording
     public string? TranscriptJobID { get; init; }
     public DateTimeOffset? TranscriptJobStartedAt { get; init; }
     public int TranscriptJobPolls { get; init; }
+    public SubmissionStatus SubmissionStatus { get; init; }
+    public DateTimeOffset? SubmittedAt { get; init; }
+    public string? SubmissionError { get; init; }
+    public string? SubmissionKey { get; init; }
 
     public long RowID => Id ?? -1;
 

@@ -12,13 +12,14 @@ public class MigrationTests
         "v6 agreements",
         "v7 decisions and actions",
         "v8 speakers",
+        "v9 submissions",
     ];
 
     private static readonly string[] SwiftSchema =
     [
         """table|grdb_migrations|grdb_migrations|CREATE TABLE grdb_migrations (identifier TEXT NOT NULL PRIMARY KEY)""",
         """index|sqlite_autoindex_grdb_migrations_1|grdb_migrations|""",
-        """table|recording|recording|CREATE TABLE "recording" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "fileName" TEXT NOT NULL UNIQUE, "startedAt" DATETIME NOT NULL, "duration" DOUBLE, "sourceLabel" TEXT, "sourceBundleID" TEXT, "autoStarted" BOOLEAN NOT NULL DEFAULT 0, "format" TEXT NOT NULL, "sizeBytes" INTEGER NOT NULL DEFAULT 0, "title" TEXT, "notes" TEXT, "transcriptStatus" TEXT NOT NULL DEFAULT 'none', "transcriptLanguage" TEXT, "transcriptModel" TEXT, "fileMissing" BOOLEAN NOT NULL DEFAULT 0, "summaryShort" TEXT, "summaryLong" TEXT, "summaryModel" TEXT, "summaryTopic" TEXT, "summaryPoints" TEXT, "tags" TEXT NOT NULL DEFAULT '[]', "transcriptJobID" TEXT, "transcriptJobStartedAt" DATETIME, "transcriptJobPolls" INTEGER NOT NULL DEFAULT 0, "summaryDecisions" TEXT, "summaryActions" TEXT, "speakers" TEXT)""",
+        """table|recording|recording|CREATE TABLE "recording" ("id" INTEGER PRIMARY KEY AUTOINCREMENT, "fileName" TEXT NOT NULL UNIQUE, "startedAt" DATETIME NOT NULL, "duration" DOUBLE, "sourceLabel" TEXT, "sourceBundleID" TEXT, "autoStarted" BOOLEAN NOT NULL DEFAULT 0, "format" TEXT NOT NULL, "sizeBytes" INTEGER NOT NULL DEFAULT 0, "title" TEXT, "notes" TEXT, "transcriptStatus" TEXT NOT NULL DEFAULT 'none', "transcriptLanguage" TEXT, "transcriptModel" TEXT, "fileMissing" BOOLEAN NOT NULL DEFAULT 0, "summaryShort" TEXT, "summaryLong" TEXT, "summaryModel" TEXT, "summaryTopic" TEXT, "summaryPoints" TEXT, "tags" TEXT NOT NULL DEFAULT '[]', "transcriptJobID" TEXT, "transcriptJobStartedAt" DATETIME, "transcriptJobPolls" INTEGER NOT NULL DEFAULT 0, "summaryDecisions" TEXT, "summaryActions" TEXT, "speakers" TEXT, "submissionStatus" TEXT NOT NULL DEFAULT 'none', "submittedAt" DATETIME, "submissionError" TEXT, "submissionKey" TEXT)""",
         """index|sqlite_autoindex_recording_1|recording|""",
         """table|sqlite_sequence|sqlite_sequence|CREATE TABLE sqlite_sequence(name,seq)""",
         """index|recording_on_startedAt|recording|CREATE INDEX "recording_on_startedAt" ON "recording"("startedAt")""",
@@ -62,6 +63,7 @@ public class MigrationTests
             "summaryLong TEXT", "summaryModel TEXT", "summaryTopic TEXT", "summaryPoints TEXT", "tags TEXT NOT NULL DEFAULT '[]'",
             "transcriptJobID TEXT", "transcriptJobStartedAt DATETIME", "transcriptJobPolls INTEGER NOT NULL DEFAULT 0",
             "summaryDecisions TEXT", "summaryActions TEXT", "speakers TEXT",
+            "submissionStatus TEXT NOT NULL DEFAULT 'none'", "submittedAt DATETIME", "submissionError TEXT", "submissionKey TEXT",
         ],
         ["transcriptSegment"] =
         [

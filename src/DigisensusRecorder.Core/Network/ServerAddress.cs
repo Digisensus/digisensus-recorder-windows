@@ -22,9 +22,11 @@ public static class ServerAddress
         return root.AbsoluteUri == underAPI.AbsoluteUri ? [root] : [root, underAPI];
     }
 
-    public static bool SendsKeyInTheClear(IAIServiceSettings settings)
+    public static bool SendsKeyInTheClear(IAIServiceSettings settings) => SendsInTheClear(settings.ApiKey, settings.Server);
+
+    public static bool SendsInTheClear(string key, string server)
     {
-        if (settings.ApiKey.Length == 0 || !Uri.TryCreate(settings.Server.Trim(), UriKind.Absolute, out var uri)) return false;
+        if (key.Length == 0 || !Uri.TryCreate(server.Trim(), UriKind.Absolute, out var uri)) return false;
         if (uri.Scheme != "http" || uri.Host.Length == 0) return false;
         return !LocalHosts.Contains(uri.DnsSafeHost.ToLowerInvariant());
     }

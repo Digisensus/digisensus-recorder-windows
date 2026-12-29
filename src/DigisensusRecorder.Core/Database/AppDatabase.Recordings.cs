@@ -26,6 +26,34 @@ public sealed partial class AppDatabase
     public void SetTitleAndNotes(string? title, string? notes, long recordingID) =>
         Modify(recordingID, recording => recording with { Title = title, Notes = notes });
 
+    public string? StartSubmission(long recordingID)
+    {
+        string? key = null;
+        Modify(recordingID, recording =>
+        {
+            key = recording.SubmissionStatus == SubmissionStatus.Done ? NewKey() : recording.SubmissionKey ?? NewKey();
+            return recording with { SubmissionStatus = SubmissionStatus.Pending, SubmissionError = null, SubmissionKey = key };
+        });
+        return key;
+
+        static string NewKey() => Guid.NewGuid().ToString().ToUpperInvariant();
+    }
+
+    public void FinishSubmission(long recordingID, string? error, DateTimeOffset at) =>
+        Modify(recordingID, recording => recording with
+        {
+            SubmissionStatus = error is null ? SubmissionStatus.Done : SubmissionStatus.Failed,
+            SubmissionError = error,
+            SubmittedAt = error is null ? at : recording.SubmittedAt,
+        });
+
+    public void FailPendingSubmissions(string error)
+    {
+        var pending = Read(access => access.Fetch("SELECT * FROM recording WHERE submissionStatus = $status", ReadRecording,
+            ("$status", SubmissionStatus.Pending.RawValue())));
+        foreach (var recording in pending) FinishSubmission(recording.RowID, error, recording.StartedAt);
+    }
+
     public void DeleteRecording(long id) =>
         Write(access =>
         {

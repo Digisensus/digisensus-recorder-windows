@@ -23,6 +23,7 @@ public sealed class AISettings
     private AIService service;
     private TranscriptionSettings transcription;
     private SummarySettings summary;
+    private SubmissionSettings submission;
     private bool autoTranscribe;
     private bool autoSummarize;
 
@@ -35,6 +36,7 @@ public sealed class AISettings
         autoTranscribe = settings.GetOptionalBool(AutoTranscribeKey) ?? true;
         summary = LoadSummarySettings();
         autoSummarize = settings.GetOptionalBool(AutoSummarizeKey) ?? true;
+        submission = SubmissionSettings.Load(settings, secrets);
     }
 
     public event Action? Changed;
@@ -70,6 +72,20 @@ public sealed class AISettings
         set
         {
             lock (gate) SetSummary(value);
+            Changed?.Invoke();
+        }
+    }
+
+    public SubmissionSettings Submission
+    {
+        get => Locked(() => submission);
+        set
+        {
+            lock (gate)
+            {
+                value.Save(submission, settings, secrets);
+                submission = value;
+            }
             Changed?.Invoke();
         }
     }
