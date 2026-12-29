@@ -9,7 +9,7 @@
     <Company>Digisensus</Company>
     <Product>Digisensus Recorder</Product>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Version>1.7.0</Version>
-    <AppBuild>14</AppBuild>
+    <Version>1.7.2</Version>
+    <AppBuild>15</AppBuild>
   </PropertyGroup>
 </Project>
