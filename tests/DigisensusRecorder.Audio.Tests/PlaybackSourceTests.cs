@@ -196,7 +196,7 @@ public class PlaybackSourceTests(TestRecording recording)
 
     private static void WriteBothTalking(string path)
     {
-        using var encoder = new OggOpusEncoder(path, 2, RecordingFile.OpusBitrate);
+        using var encoder = new OggOpusEncoder(path, 2, 64_000);
         var them = Tones.Tone(220, 0.4, 2);
         var me = Tones.Tone(330, 0.4, 2);
         var interleaved = new float[them.Length * 2];

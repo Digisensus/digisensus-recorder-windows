@@ -4,8 +4,6 @@ public static class RecordingFile
 {
     public const string FileExtension = "ogg";
     public const string CaptureSuffix = ".capture.wav";
-    public const int OpusBitrate = 24_000;
-    public const int MonoOpusBitrate = OpusBitrate / 2;
 
     private static readonly string[] CaptureSuffixes = [CaptureSuffix];
 
@@ -39,7 +37,7 @@ public static class RecordingFile
         }
     }
 
-    public static bool TryEncodeOpus(string source, string destination, double? duration, out string? failure)
+    public static bool TryEncodeOpus(string source, string destination, int bitrate, double? duration, out string? failure)
     {
         var partial = PartialPath(destination);
         long encoded = 0;
@@ -58,7 +56,7 @@ public static class RecordingFile
             }
 
             var channels = file.Channels;
-            using var encoder = new OggOpusEncoder(partial, channels, OpusBitrate);
+            using var encoder = new OggOpusEncoder(partial, channels, bitrate);
             var remaining = duration is { } seconds
                 ? (long)Math.Round(seconds * OggOpusEncoder.SampleRate, MidpointRounding.AwayFromZero)
                 : long.MaxValue;

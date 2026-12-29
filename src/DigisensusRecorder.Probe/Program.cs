@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using DigisensusRecorder.Audio;
 using DigisensusRecorder.Capture;
+using DigisensusRecorder.Core;
 
 return args.FirstOrDefault() switch
 {
@@ -193,7 +194,7 @@ static int Record(string[] options)
     if (speech is not null) Console.WriteLine($"Speech: them {speech.Them:F1} s, me {speech.Me:F1} s");
 
     var encoding = Stopwatch.StartNew();
-    if (!RecordingFile.TryEncodeOpus(capture, output, null, out var problem))
+    if (!RecordingFile.TryEncodeOpus(capture, output, RecordingBitrate.Standard * 1000, null, out var problem))
     {
         Console.Error.WriteLine($"Could not encode: {problem}");
         return 1;
@@ -239,7 +240,7 @@ static bool SelfTestOf(bool wholeSystem)
                 + $"{side.Frames / (double)side.SampleRate:F3} s of audio over {span:F3} s, peak {side.Peak:F4}, "
                 + $"without a device time {side.PacketsWithoutDeviceTime}, starts at {side.FirstTime?.TotalSeconds:F3} s");
         }
-        if (!RecordingFile.TryEncodeOpus(capture, output, null, out var problem))
+        if (!RecordingFile.TryEncodeOpus(capture, output, RecordingBitrate.Standard * 1000, null, out var problem))
         {
             Console.WriteLine($"    FAIL: could not encode ({problem})");
             return false;

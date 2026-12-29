@@ -18,6 +18,7 @@ public sealed class TranscriptionError : Exception
         UnreadableResponse,
         Unsplittable,
         TrialEnded,
+        TooLarge,
     }
 
     private TranscriptionError(Kind reason, string message, int status = 0, string detail = "") : base(message)
@@ -42,6 +43,9 @@ public sealed class TranscriptionError : Exception
 
     public static TranscriptionError TrialEnded(string detail) => new(Kind.TrialEnded, detail, detail: detail);
 
+    public static TranscriptionError TooLarge(long limit) => new(Kind.TooLarge,
+        L.T("This recording is too large to transcribe. The limit is {0} MB.", limit / 1_000_000));
+
     public static TranscriptionError UnreadableResponse() =>
         new(Kind.UnreadableResponse, L.T("The transcription server sent a response the app doesn't understand."));
 
@@ -52,10 +56,16 @@ public sealed class TranscriptionError : Exception
 public sealed class TranscriptionClient(
     TranscriptionSettings settings, AppHttp http, AppVersion appVersion, IRecordingAudio audio, IAppLog? log = null, TimeProvider? time = null)
 {
+    private const int LowestUploadBitrate = 24_000;
+    private const int DigisensusChannelBitrate = 32_000;
+    private const int OwnServerChannelBitrate = 12_000;
+
     private readonly IAppLog log = log ?? NoLog.Instance;
     private readonly TimeProvider time = time ?? TimeProvider.System;
 
     public TranscriptionSettings Settings { get; } = settings;
+
+    public long LargestUpload { get; init; } = 95_000_000;
 
     public sealed record Job(string Id);
 
@@ -215,6 +225,20 @@ public sealed class TranscriptionClient(
         };
         if (Settings.Language.Length > 0) fields["language"] = Settings.Language;
 
+        var copy = CopyThatFits(file, cancellation);
+        try
+        {
+            return await SendAsync(copy ?? file, url, fields, cancellation).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (copy is not null) TryDelete(copy);
+        }
+    }
+
+    private async Task<(int Status, JsonElement Json)> SendAsync(
+        string file, Uri url, IReadOnlyDictionary<string, string> fields, CancellationToken cancellation)
+    {
         var boundary = $"digisensus-recorder-{Guid.NewGuid().ToString().ToUpperInvariant()}";
         using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = new MultipartUpload(boundary, fields, file) };
         request.Authorize(Settings.ApiKey, Settings.Provider, appVersion);
@@ -223,6 +247,28 @@ public sealed class TranscriptionClient(
         var json = JsonRead.Object(reply.Body);
         if (reply.Status is not (200 or 202)) throw Refusal(reply, json);
         return (reply.Status, json ?? throw TranscriptionError.UnreadableResponse());
+    }
+
+    private string? CopyThatFits(string file, CancellationToken cancellation)
+    {
+        if (Settings.Provider != AIProvider.Digisensus || new FileInfo(file).Length <= LargestUpload) return null;
+        if (audio.Duration(file) is not { } duration || duration <= 0) throw TranscriptionError.TooLarge(LargestUpload);
+        var bitrate = Math.Max(LowestUploadBitrate, (int)(LargestUpload * 8 / duration * 0.9));
+        while (true)
+        {
+            cancellation.ThrowIfCancellationRequested();
+            var copy = audio.Copy(file, bitrate, cancellation);
+            var size = new FileInfo(copy).Length;
+            if (size <= LargestUpload)
+            {
+                log.Write(string.Create(CultureInfo.InvariantCulture,
+                    $"uploading a {bitrate / 1000} kbps copy of {Path.GetFileName(file)}, {size} bytes"));
+                return copy;
+            }
+            TryDelete(copy);
+            if (bitrate == LowestUploadBitrate) throw TranscriptionError.TooLarge(LargestUpload);
+            bitrate = Math.Max(LowestUploadBitrate, (int)(bitrate * (double)LargestUpload / size * 0.9));
+        }
     }
 
     private TranscriptionError Refusal(HttpReply reply, JsonElement? json)
@@ -319,7 +365,7 @@ public sealed class TranscriptionClient(
     {
         try
         {
-            return audio.ExtractChannel(index, file);
+            return audio.ExtractChannel(index, file, Settings.Provider == AIProvider.Digisensus ? DigisensusChannelBitrate : OwnServerChannelBitrate);
         }
         catch (TranscriptionError)
         {

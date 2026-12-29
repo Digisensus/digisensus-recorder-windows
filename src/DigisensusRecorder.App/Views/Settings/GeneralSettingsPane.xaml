@@ -37,6 +37,11 @@
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Recorder.CleanUpAudio}"
                                   AutomationProperties.Name="{app:T 'Clean up audio'}" />
                     </app:SettingsRow>
+                    <app:SettingsRow Title="{app:T 'Audio bitrate'}" Detail="{Binding BitrateNote}">
+                        <ComboBox Style="{StaticResource PopUp}"
+                                  MinWidth="120" ItemsSource="{Binding Bitrates}"
+                                  SelectedValue="{Binding ChosenBitrate}" AutomationProperties.Name="{app:T 'Audio bitrate'}" />
+                    </app:SettingsRow>
                 </app:DividedStack>
             </Border>
             <TextBlock Style="{StaticResource RowDetail}" Margin="16,6,16,0" Text="{Binding RecordingNote}"

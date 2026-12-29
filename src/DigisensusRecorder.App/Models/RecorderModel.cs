@@ -163,6 +163,17 @@ public sealed partial class RecorderModel : Observable, IDisposable
         }
     }
 
+    public int Bitrate
+    {
+        get => RecordingBitrate.Chosen(settings);
+        set
+        {
+            if (value == Bitrate) return;
+            RecordingBitrate.Choose(value, settings);
+            Changed();
+        }
+    }
+
     public bool AutoRecord
     {
         get => autoRecord;
@@ -621,7 +632,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
             foreach (var capture in Directory.EnumerateFiles(folder).Where(RecordingFile.IsCapture))
             {
                 var recording = RecordingFile.RecordingPath(capture);
-                var saved = RecordingFile.TryEncodeOpus(capture, recording, null, out _);
+                var saved = RecordingFile.TryEncodeOpus(capture, recording, Bitrate * 1000, null, out _);
                 if (saved)
                 {
                     TryDelete(capture);
@@ -635,7 +646,7 @@ public sealed partial class RecorderModel : Observable, IDisposable
 
     private bool FinishEncode(PendingEncode pending)
     {
-        var encoded = RecordingFile.TryEncodeOpus(pending.Capture, pending.Final, pending.Keep, out var failure);
+        var encoded = RecordingFile.TryEncodeOpus(pending.Capture, pending.Final, Bitrate * 1000, pending.Keep, out var failure);
         log.Write($"opus encode {Path.GetFileName(pending.Final)}: {(encoded ? "ok" : $"FAILED ({failure})")}"
             + (pending.Keep is { } keep ? string.Create(CultureInfo.InvariantCulture, $", trimmed to {keep:F1} s") : ""));
         if (encoded) TryDelete(pending.Capture);

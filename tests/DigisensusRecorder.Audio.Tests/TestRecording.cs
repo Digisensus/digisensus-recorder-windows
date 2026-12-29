@@ -38,7 +38,7 @@ public sealed class TestRecording : IDisposable
 
     public static void Write(string path, double seconds, int channels = 2)
     {
-        using var encoder = new OggOpusEncoder(path, channels, channels == 2 ? RecordingFile.OpusBitrate : RecordingFile.MonoOpusBitrate);
+        using var encoder = new OggOpusEncoder(path, channels, 32_000 * channels);
         var total = (long)(seconds * SampleRate);
         var chunk = new float[SampleRate * channels];
         for (long start = 0; start < total; start += SampleRate)

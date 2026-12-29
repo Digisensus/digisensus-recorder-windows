@@ -32,13 +32,29 @@ internal sealed class FakeAudio : IRecordingAudio
 
     public double? Duration(string file) => FileDuration;
 
-    public string ExtractChannel(int index, string file)
+    public string ExtractChannel(int index, string file, int bitrate)
     {
         if (!File.Exists(file)) throw new FileNotFoundException("no such recording", file);
         var mono = Path.Combine(Path.GetTempPath(), $"digisensus-recorder-channel{index}-{Guid.NewGuid()}.ogg");
         File.WriteAllText(mono, $"channel {index}");
         lock (gate) extracted.Add(mono);
         return mono;
+    }
+
+    public List<(string Path, int Bitrate)> Copies { get; } = [];
+
+    public Action? DuringCopy { get; init; }
+
+    public double CopyOvershoot { get; init; } = 1;
+
+    public string Copy(string file, int bitrate, CancellationToken cancellation)
+    {
+        DuringCopy?.Invoke();
+        cancellation.ThrowIfCancellationRequested();
+        var copy = Path.Combine(Path.GetTempPath(), $"digisensus-recorder-upload-{Guid.NewGuid()}.ogg");
+        File.WriteAllBytes(copy, new byte[(int)(bitrate / 8.0 * FileDuration!.Value * CopyOvershoot)]);
+        Copies.Add((copy, bitrate));
+        return copy;
     }
 }
 

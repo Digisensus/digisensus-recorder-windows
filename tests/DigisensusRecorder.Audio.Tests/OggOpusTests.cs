@@ -13,7 +13,7 @@ public class OggOpusTests
         {
             interleaved[frame * 2] = 0.5f * MathF.Sin(frame * 2 * MathF.PI * 440 / 48_000);
         }
-        var encoder = new OggOpusEncoder(file.Path, 2, RecordingFile.OpusBitrate);
+        var encoder = new OggOpusEncoder(file.Path, 2, 64_000);
         encoder.Append(interleaved);
         encoder.Finish();
 
@@ -44,6 +44,51 @@ public class OggOpusTests
     }
 
     [Fact]
+    public void EachBitrateGivesItsSizeAndACopyCanBeSmaller()
+    {
+        var random = new Random(7);
+        var noise = new float[48_000 * 2 * 5];
+        for (var index = 0; index < noise.Length; index++) noise[index] = (float)(random.NextDouble() - 0.5) * 0.4f;
+        foreach (var bitrate in new[] { 32_000, 64_000, 128_000, 256_000 })
+        {
+            using var file = new TemporaryFile("opus-bitrate.ogg");
+            using var copy = new TemporaryFile("opus-copy.ogg");
+            var encoder = new OggOpusEncoder(file.Path, 2, bitrate);
+            encoder.Append(noise);
+            encoder.Finish();
+            Assert.InRange(new FileInfo(file.Path).Length * 8 / 5.0, bitrate * 0.7, bitrate * 1.5);
+
+            OggOpusCopy.Write(file.Path, copy.Path, 24_000);
+            Assert.True(new FileInfo(copy.Path).Length < new FileInfo(file.Path).Length);
+            Assert.Equal(5.0, OggOpusDecoder.Duration(copy.Path)!.Value, 6);
+            Assert.Equal(2, OggOpusDecoder.Decode(copy.Path, (_, _) => { }).Channels);
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(9)]
+    [InlineData(255)]
+    public void RefusesChannelCountsItCannotEncode(int channels)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"channels-{Guid.NewGuid()}.ogg");
+        Assert.Throws<OggOpusException>(() => new OggOpusEncoder(path, channels, 64_000));
+        Assert.False(File.Exists(path));
+    }
+
+    [Fact]
+    public void ACancelledCopyLeavesNoFile()
+    {
+        using var file = new TemporaryFile("opus-cancel.ogg");
+        var encoder = new OggOpusEncoder(file.Path, 2, 64_000);
+        encoder.Append(new float[48_000 * 2]);
+        encoder.Finish();
+        var copy = Path.Combine(Path.GetTempPath(), $"copy-{Guid.NewGuid()}.ogg");
+        Assert.ThrowsAny<OperationCanceledException>(() => OggOpusCopy.Write(file.Path, copy, 24_000, new CancellationToken(canceled: true)));
+        Assert.False(File.Exists(copy));
+    }
+
+    [Fact]
     public void RejectsAFileThatIsNotOggOpus()
     {
         using var file = new TemporaryFile("not-opus.ogg");
@@ -58,7 +103,7 @@ public class OggOpusTests
         using var file = new TemporaryFile("opus-pieces.ogg");
 
         const int frames = 100_003;
-        var encoder = new OggOpusEncoder(file.Path, 2, RecordingFile.OpusBitrate);
+        var encoder = new OggOpusEncoder(file.Path, 2, 64_000);
         var piece = new float[2 * 777];
         var remaining = frames;
         var phase = 0;
@@ -87,7 +132,7 @@ public class OggOpusTests
         using var file = new TemporaryFile("opus-long.ogg");
 
         const int frames = 48_000 * 30;
-        var encoder = new OggOpusEncoder(file.Path, 2, RecordingFile.OpusBitrate);
+        var encoder = new OggOpusEncoder(file.Path, 2, 64_000);
         var second = new float[48_000 * 2];
         var random = new Random(7);
         for (var index = 0; index < second.Length; index++) second[index] = (float)(random.NextDouble() - 0.5) * 0.2f;
@@ -107,7 +152,7 @@ public class OggOpusTests
         Assert.True(endsStream);
         Assert.True(lastGranule > frames);
         Assert.Equal(30.0, OggOpusDecoder.Duration(file.Path)!.Value, 6);
-        Assert.True(new FileInfo(file.Path).Length < 30 * RecordingFile.OpusBitrate / 8 * 2);
+        Assert.True(new FileInfo(file.Path).Length < 30 * 64_000 / 8 * 2);
     }
 }
 
@@ -124,12 +169,12 @@ public class OggOpusChannelTests
         var interleaved = new float[frames * 2];
         var tone = Tones.Tone(440, 0.5, 2);
         for (var frame = 0; frame < frames; frame++) interleaved[frame * 2] = tone[frame];
-        var encoder = new OggOpusEncoder(stereo.Path, 2, RecordingFile.OpusBitrate);
+        var encoder = new OggOpusEncoder(stereo.Path, 2, 64_000);
         encoder.Append(interleaved);
         encoder.Finish();
 
-        OggOpusChannels.Extract(stereo.Path, 0, left.Path);
-        OggOpusChannels.Extract(stereo.Path, 1, right.Path);
+        OggOpusChannels.Extract(stereo.Path, 0, left.Path, 32_000);
+        OggOpusChannels.Extract(stereo.Path, 1, right.Path, 32_000);
 
         float leftEnergy = 0;
         float rightEnergy = 0;
@@ -142,7 +187,7 @@ public class OggOpusChannelTests
         Assert.True(leftEnergy > 1000);
         Assert.True(rightEnergy < leftEnergy / 1000);
 
-        Assert.Throws<OggOpusException>(() => OggOpusChannels.Extract(stereo.Path, 2, right.Path));
+        Assert.Throws<OggOpusException>(() => OggOpusChannels.Extract(stereo.Path, 2, right.Path, 32_000));
         Assert.False(File.Exists(right.Path));
     }
 

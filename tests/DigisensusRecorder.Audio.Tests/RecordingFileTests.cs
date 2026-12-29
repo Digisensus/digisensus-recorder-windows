@@ -30,12 +30,12 @@ public class RecordingFileTests
         }
         writer.Finish();
 
-        Assert.True(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, null, out var failure), failure);
+        Assert.True(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, 64_000, null, out var failure), failure);
         Assert.Null(failure);
         Assert.False(File.Exists(RecordingFile.PartialPath(recording.Path)));
         Assert.Equal(3.0, OggOpusDecoder.Duration(recording.Path)!.Value, 3);
 
-        Assert.True(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, 1.25, out _));
+        Assert.True(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, 64_000, 1.25, out _));
         Assert.Equal(1.25, OggOpusDecoder.Duration(recording.Path)!.Value, 3);
     }
 
@@ -55,7 +55,7 @@ public class RecordingFileTests
         File.Copy(capture.Path, capture.Path + ".part", overwrite: true);
         writer.Finish();
 
-        Assert.True(RecordingFile.TryEncodeOpus(capture.Path + ".part", recording.Path, null, out var failure), failure);
+        Assert.True(RecordingFile.TryEncodeOpus(capture.Path + ".part", recording.Path, 64_000, null, out var failure), failure);
         Assert.InRange(OggOpusDecoder.Duration(recording.Path)!.Value, 5.0, 6.0);
     }
 
@@ -65,7 +65,7 @@ public class RecordingFileTests
         using var capture = new TemporaryFile("empty.capture.wav");
         using var recording = new TemporaryFile("empty.ogg");
         new WavWriter(capture.Path, 48_000, 2).Finish();
-        Assert.False(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, null, out var failure));
+        Assert.False(RecordingFile.TryEncodeOpus(capture.Path, recording.Path, 64_000, null, out var failure));
         Assert.Contains("no audio", failure);
         Assert.False(File.Exists(recording.Path));
     }

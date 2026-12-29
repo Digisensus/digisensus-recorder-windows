@@ -28,8 +28,7 @@ public sealed class OggOpusEncoder : IDisposable
 
     public OggOpusEncoder(string path, int channels, int bitrate)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(channels, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(channels, 8);
+        if (channels is < 1 or > 8) throw OggOpusException.Unsupported($"{channels} channels");
         this.channels = channels;
         carry = new float[FrameSize * channels * 4];
         mapping = new byte[channels];
@@ -42,7 +41,6 @@ public sealed class OggOpusEncoder : IDisposable
             encoder.UseVBR = true;
             encoder.SignalType = OpusSignal.OPUS_SIGNAL_VOICE;
             encoder.Complexity = 10;
-            encoder.MaxBandwidth = OpusBandwidth.OPUS_BANDWIDTH_WIDEBAND;
             preSkip = encoder.Lookahead;
         }
         catch (Exception error) when (error is not OggOpusException)

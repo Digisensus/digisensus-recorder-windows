@@ -45,6 +45,23 @@ public sealed class GeneralSettingsViewModel : Observable
 
     public IReadOnlyList<PopUpEntry> AppLanguages { get; }
 
+    public IReadOnlyList<PopUpEntry> Bitrates { get; } =
+        [.. RecordingBitrate.Choices.Select(choice => PopUpEntry.Item(Id(choice), $"{Id(choice)} kbps"))];
+
+    public string? ChosenBitrate
+    {
+        get => Id(Recorder.Bitrate);
+        set
+        {
+            if (!int.TryParse(value, CultureInfo.InvariantCulture, out var bitrate)) return;
+            Recorder.Bitrate = bitrate;
+            ChangedAll(nameof(ChosenBitrate), nameof(BitrateNote));
+        }
+    }
+
+    public string BitrateNote => L.T(
+        "About {0} MB per hour. A higher bitrate sounds better and takes more space.", RecordingBitrate.MegabytesPerHour(Recorder.Bitrate));
+
     public ICommand RestartNow { get; }
 
     public ICommand ShowFolder { get; }
@@ -76,7 +93,7 @@ public sealed class GeneralSettingsViewModel : Observable
         {
             var recordings = library.Recordings;
             var size = FileSize(recordings.Sum(recording => recording.SizeBytes));
-            return L.T("Ogg Opus, under 11 MB per hour") + " · " + L.T("{0} recordings", recordings.Count) + ", " + size;
+            return "Ogg Opus · " + L.T("{0} recordings", recordings.Count) + ", " + size;
         }
     }
 
@@ -85,6 +102,8 @@ public sealed class GeneralSettingsViewModel : Observable
         _ = Recorder.RefreshDevicesAsync();
         Permissions.Refresh();
     }
+
+    private static string Id(int bitrate) => bitrate.ToString(CultureInfo.InvariantCulture);
 
     public static string FileSize(long bytes)
     {

@@ -2,11 +2,11 @@ namespace DigisensusRecorder.Audio;
 
 public static class OggOpusChannels
 {
-    public static void Extract(string source, int index, string destination)
+    public static void Extract(string source, int index, string destination, int bitrate)
     {
         try
         {
-            using var encoder = new OggOpusEncoder(destination, 1, RecordingFile.MonoOpusBitrate);
+            using var encoder = new OggOpusEncoder(destination, 1, bitrate);
             var mono = Array.Empty<float>();
             OggOpusDecoder.Decode(source, (samples, frames) =>
             {
